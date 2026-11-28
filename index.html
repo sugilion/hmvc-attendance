@@ -154,7 +154,13 @@ input[type=text]{font:500 16px Inter,sans-serif;padding:8px 10px;border:1px soli
 .sc-singers th:first-child{width:44%} .sc-singers .n{text-align:right}
 .sc-singers tr.nudge td:first-child{color:var(--no);font-weight:500}
 .sq{display:inline-block;width:14px;height:14px;border-radius:4px;margin-left:3px;vertical-align:-2px}
-body.viewonly #aKey,body.viewonly #aConnect,body.viewonly #aLinks,body.viewonly #aDates,body.viewonly #aCommittee,body.viewonly #aMembers,body.viewonly #aSettings,body.viewonly .foot{display:none!important}
+body.viewonly #vAdmin>.card:not(#aStats),body.viewonly .foot{display:none!important}
+body.mdmode #vAdmin>.card:not(#aMembers),body.mdmode .foot{display:none!important} body.mdmode #aMembers{margin-top:0!important}
+.dev-role{border-top:1px solid var(--line);padding:8px 0} .dev-role:first-child{border-top:0}
+.dev-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14.5px}
+.dev-it{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);padding:3px 0 3px 10px}
+.dev-it.blk{text-decoration:line-through} .dev-it .btn{padding:3px 9px;font-size:12px}
+.pill.warnp{background:#fbe8c8;color:#7a4b00} .pill.okp{background:#dff1e4;color:#1d6b35} .pill.newp{background:#e3ecfb;color:#1f4f9a}
 .person.away .name{color:var(--muted);white-space:normal;overflow:visible} .person.away .mk{opacity:.25!important;filter:grayscale(1)}
 .awaytag{display:inline-block!important;font-size:11.5px;background:var(--line);color:var(--muted);border-radius:6px;padding:1px 7px;margin-top:2px}
 .grid td.off{background:repeating-linear-gradient(135deg,transparent 0 4px,var(--line) 4px 5px)} .grid td.awaycell{background:var(--bg);opacity:.6}
@@ -173,7 +179,6 @@ body.viewonly #aKey,body.viewonly #aConnect,body.viewonly #aLinks,body.viewonly 
 .set-row{display:flex;align-items:center;gap:8px;font-size:14.5px;margin:8px 0;flex-wrap:wrap}
 .set-row input[type=number]{font:500 15px Inter,sans-serif;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .phr{font:500 15px ui-monospace,Menlo,monospace;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);flex:1;min-width:0}
-body.viewonly #aEM{display:none!important}
 .evt{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}
 .evt th{font-size:12px;font-weight:500;color:var(--muted);padding:4px 2px;text-align:left} .evt th:first-child{width:30%}
 .evt td{padding:6px 2px;border-top:1px solid var(--line)} .evt .n{text-align:center} .evt tr.tot td{font-weight:600}
@@ -322,11 +327,14 @@ body.viewonly #aStats{margin-top:0!important}
     </div>
     <div class="card hidden" id="aCommittee" style="margin-top:12px">
       <h2>5. Committee link</h2>
-      <p class="sub" style="margin-bottom:10px">A <b>read-only</b> link to the Attendance summary below, for committee members. Dropbox grants it read permission only, so it can’t change any sheet. It shows live figures each time it’s opened.</p>
-      <div id="comNone"><button class="btn primary" id="comCreate">Create committee link</button><p class="sub" style="margin:8px 0 0">You’ll be taken to Dropbox once to approve read-only access.</p></div>
+      <p class="sub" style="margin-bottom:10px">A <b>read-only</b> link to the Attendance summary, for committee members. Dropbox grants it read permission only, so it can’t change any sheet. Locked with a passphrase that is never part of the link — send the link and the passphrase separately.</p>
+      <div id="comOld" class="hidden warn" style="margin-bottom:10px;font-size:14px">The current committee link has no passphrase. Create a new one below to add it — the old link stops working when you do.</div>
+      <div id="comNone"><div id="comPhraseBox"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="comCreate">Create committee link</button></div>
+        <p class="sub" style="margin:8px 0 0">You’ll be taken to Dropbox once to approve read-only access. Note the passphrase before you go.</p></div>
       <div id="comHas" class="hidden">
         <div class="linkbox" id="comLink"></div>
-        <div class="row" style="margin-top:8px"><button class="btn primary" id="comCopy">Copy committee link</button><a class="btn" id="comOpen" target="_blank" rel="noopener">Open</a><button class="btn link" id="comCancel">Cancel this link</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn primary" id="comCopy">Copy link</button><button class="btn" id="comChange">Change passphrase</button><button class="btn link" id="comCancel">Cancel this link</button></div>
+        <p class="sub" style="margin:8px 0 0">Changing the passphrase creates a new link and stops the old one.</p>
       </div>
     </div>
     <div class="card hidden" id="aEM" style="margin-top:12px">
@@ -340,18 +348,40 @@ body.viewonly #aStats{margin-top:0!important}
         <p class="sub" style="margin:8px 0 0">Changing the passphrase creates a new link and stops the old one.</p>
       </div>
     </div>
+    <div class="card hidden" id="aMD" style="margin-top:12px">
+      <h2>7. Member Database Admin link</h2>
+      <p class="sub" style="margin-bottom:10px">Opens a page with only the Members section: add and edit members, statuses, birthdays, mobiles, IDs and initials. No links, settings or summaries. Locked with its own passphrase.</p>
+      <div id="mdNone"><div id="mdPhraseBox"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="mdCreate">Create Member Database Admin link</button></div>
+        <p class="sub" style="margin:8px 0 0">You’ll be taken to Dropbox once to approve it. Note the passphrase before you go.</p></div>
+      <div id="mdHas" class="hidden">
+        <div class="linkbox" id="mdLink"></div>
+        <div class="row" style="margin-top:8px"><button class="btn primary" id="mdCopy">Copy link</button><button class="btn" id="mdChange">Change passphrase</button><button class="btn link" id="mdCancel">Cancel this link</button></div>
+        <p class="sub" style="margin:8px 0 0">Changing the passphrase creates a new link and stops the old one.</p>
+      </div>
+    </div>
+    <div class="card hidden" id="aDev" style="margin-top:12px">
+      <h2>8. Devices using each link</h2>
+      <p class="sub" style="margin-bottom:10px">Each browser that opens a link is logged with a device label and when it was last used, in a separate Dropbox app that can’t reach the sheets. A link is flagged when it’s on more than 2 devices (not the committee link) or a new device appears.</p>
+      <div id="devNone">
+        <div class="row"><input type="text" id="logKeyIn" placeholder="Device log app key" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div class="row" style="margin-top:8px"><button class="btn primary" id="logConnect">Connect device log</button></div>
+        <p class="sub" style="margin:8px 0 0">Paste the App key of your device log app (e.g. HMVC Device Log), then connect. Afterwards every link includes the log, so send the lead, committee, Events Manager and Member Database Admin links again.</p>
+      </div>
+      <div id="devHas" class="hidden">
+        <div id="devList"><p class="sub">Loading…</p></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="devRefresh">Refresh</button><button class="btn link" id="logDisconnect">Disconnect device log</button></div>
+        <p class="sub" style="margin:8px 0 0">Block stops that one browser opening that one link; Remove only tidies the list. Someone who clears their browser data shows up as a new device.</p>
+      </div>
+      <div id="devMsg" style="margin-top:8px;font-size:14px"></div>
+    </div>
     <div class="card hidden" id="aMembers" style="margin-top:12px">
-      <h2>7. Members</h2>
+      <h2 id="memTitle">9. Members</h2>
       <p class="sub" style="margin-bottom:10px">Changing a status never deletes attendance — past marks stay in the sheet. Tap a singer to edit.</p>
       <select id="memSheet" aria-label="Voice part" style="width:100%"></select>
       <div id="memDup" style="margin-top:6px;font-size:14px"></div>
       <div id="memList" style="margin-top:6px"></div>
       <div id="memForm" class="hidden mem-form"></div>
       <div id="memMsg" style="margin-top:8px;font-size:14px"></div>
-      <h3 class="viz-h" style="margin-top:18px">Member IDs</h3>
-      <p class="sub" style="margin:0 0 8px">Each singer has a choir-wide ID (M001, M002 …) that links them to their event replies and stack places. New members get the next number automatically. You can change one in the edit form, or renumber everyone in order of joining.</p>
-      <div class="row"><button class="btn" id="idRenumber">Number members by joining date</button></div>
-      <div id="idMsg" style="margin-top:8px;font-size:14px"></div>
       <h3 class="viz-h" style="margin-top:18px">Add a new member</h3>
       <div class="mem-grid">
         <label>First name<input type="text" id="amFirst" autocomplete="off"></label>
@@ -366,14 +396,22 @@ body.viewonly #aStats{margin-top:0!important}
       <div class="row" style="margin-top:10px"><button class="btn primary" id="amAdd">Add member</button></div>
     </div>
     <div class="card hidden" id="aSettings" style="margin-top:12px">
-      <h2>8. Settings</h2>
+      <h2>10. Admin controls</h2>
+      <p class="sub" style="margin-bottom:6px">Only on your organiser page — no other link sees these.</p>
+      <label class="set-row"><input type="checkbox" id="setNudge"> Show birthdays and pin awards on the committee page <span class="sub">(you always see them here)</span></label>
       <label class="set-row"><input type="checkbox" id="setSab"> Count sabbaticals towards years of membership</label>
       <label class="set-row">Show birthdays and pins coming up in the next <input type="number" id="setLook" min="7" max="365" step="1" style="width:5em"> days</label>
       <div class="row" style="margin-top:10px"><button class="btn primary" id="setSave">Save settings</button></div>
       <div id="setMsg" style="margin-top:8px;font-size:14px"></div>
+      <h3 class="viz-h" style="margin-top:18px">Member IDs</h3>
+      <p class="sub" style="margin:0 0 8px">Each singer has a choir-wide ID (M001, M002 …) linking them to their event replies and stack places. New members get the next number automatically, and an ID can be changed in a member’s edit form. This renumbers everyone in order of joining.</p>
+      <div class="row"><button class="btn" id="idRenumber">Number members by joining date</button></div>
+      <p class="sub" style="margin:12px 0 6px">Or change one member’s ID. Their event replies and stack places move with it.</p>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><select id="idWho" aria-label="Member" style="flex:2;min-width:0"></select><input type="text" id="idNew" class="phr" maxlength="8" placeholder="M042" style="flex:1;min-width:5em;text-transform:uppercase"><button class="btn" id="idChange">Change ID</button></div>
+      <div id="idMsg" style="margin-top:8px;font-size:14px"></div>
     </div>
     <div class="card hidden viz-root" id="aStats" style="margin-top:12px">
-      <h2 id="statsTitle">9. Attendance summary</h2>
+      <h2 id="statsTitle">11. Attendance summary</h2>
       <p class="sub" style="margin-bottom:8px">Attendance = singers marked ✓ as a share of everyone with a mark for that date (blank cells don’t count). Tap or hover a chart for figures.</p>
       <p id="statsHead" class="viz-head"></p>
       <div id="comingUp" style="margin-top:10px"></div>
@@ -462,6 +500,7 @@ body.viewonly #aStats{margin-top:0!important}
       <div id="gridBody"></div>
     </details>
   </div>
+  <p class="sub noprint" id="devCode" style="text-align:center;margin:18px 0 0;font-size:12px"></p>
 </div>
 
 <div class="statusbar hidden" id="statusbar"><div class="inner">
@@ -521,11 +560,12 @@ const ATT = (() => {
     for (const x of c) if (x.length >= 2 && !up.has(x.toUpperCase())) return x;
     for (let n = 2; ; n++) if (!up.has((F + L + n).toUpperCase())) return F + L + n;
   }
-  const STATUSES = ['Active', 'Sabbatical', 'Resigned', 'Deceased'];
+  const STATUSES = ['Active', 'Sabbatical', 'Resigned', 'Deceased', 'Moved'];
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function normStatus(s) {
     s = (s || '').toLowerCase();
     if (/deceas|memori|died/.test(s)) return 'Deceased';
+    if (/moved|transfer/.test(s)) return 'Moved';
     if (/resign|left|leaver/.test(s)) return 'Resigned';
     if (/sabbat|leave|away/.test(s)) return 'Sabbatical';
     return 'Active';
@@ -548,11 +588,14 @@ const ATT = (() => {
   }
   const bdayText = b => b ? String(b.d).padStart(2, '0') + '-' + MON[b.m - 1] : '';
   const fmtDate = s => { const d = new Date((s - 25569) * 864e5); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
-  // Was this person a member on this date? (Active and Sabbatical stay members; Deceased/Resigned stop on their Left date)
+  // Was this person a member of this section on this date?
+  // Active and Sabbatical stay members; Deceased/Resigned/Moved stop on their Left date.
+  // An Active singer with a Left date moved in from another section on that date.
+  const gone = p => p.status === 'Deceased' || p.status === 'Resigned' || p.status === 'Moved';
   function isMember(p, s) {
     if (p.joined && s < p.joined) return false;
-    if ((p.status === 'Deceased' || p.status === 'Resigned') && p.left && s >= p.left) return false;
-    if ((p.status === 'Deceased' || p.status === 'Resigned') && !p.left) return false;
+    if (gone(p) && (!p.left || s >= p.left)) return false;
+    if (p.status === 'Active' && p.left && s < p.left) return false;
     return true;
   }
   function isAway(p, s) { return p.status === 'Sabbatical' && p.left != null && s >= p.left && (!p.ret || s < p.ret); }
@@ -560,7 +603,7 @@ const ATT = (() => {
   // Membership length in days up to `s`, optionally leaving out the recorded sabbatical
   function memberDays(p, s, countSab) {
     if (!p.joined || s < p.joined) return null;
-    let end = s; if ((p.status === 'Deceased' || p.status === 'Resigned') && p.left) end = Math.min(end, p.left);
+    let end = s; if (gone(p) && p.left) end = Math.min(end, p.left);
     let days = end - p.joined;
     if (!countSab && p.status === 'Sabbatical' && p.left) days -= Math.max(0, Math.min(end, p.ret || end) - Math.max(p.left, p.joined));
     return Math.max(0, days);
@@ -940,7 +983,7 @@ const ATT = (() => {
     const dv = `<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="${sc}${first}:${sc}${lastRow}"><formula1>"${STATUSES.join(',')}"</formula1></dataValidation>`;
     if (/<dataValidations count="(\d+)">/.test(x)) x = x.replace(/<dataValidations count="(\d+)">/, (a, k) => `<dataValidations count="${+k + 1}">${dv}`);
     else x = x.replace('</sheetData>', `</sheetData><dataValidations count="1">${dv}</dataValidations>`);
-    const cf = `<conditionalFormatting sqref="A${first}:${colName(400)}${lastRow}"><cfRule type="expression" dxfId="${dxf}" priority="1"><formula>OR($${sc}${first}="Deceased",$${sc}${first}="Resigned")</formula></cfRule></conditionalFormatting>`;
+    const cf = `<conditionalFormatting sqref="A${first}:${colName(400)}${lastRow}"><cfRule type="expression" dxfId="${dxf}" priority="1"><formula>OR($${sc}${first}="Deceased",$${sc}${first}="Resigned",$${sc}${first}="Moved")</formula></cfRule></conditionalFormatting>`;
     x = x.replace('<dataValidations', cf + '<dataValidations');
     wb.sheetXml = x; fixDimension(wb); parse(wb);
   }
@@ -982,8 +1025,15 @@ const ATT = (() => {
   }
 
   // Update one person's membership fields: {status, joined, left, ret, bday, note} (undefined = leave as is)
+  function allowMoved(wb) {
+    let x = wb.sheetXml;
+    x = x.replace(/<formula1>"Active,Sabbatical,Resigned,Deceased"<\/formula1>/g, '<formula1>"Active,Sabbatical,Resigned,Deceased,Moved"</formula1>');
+    x = x.replace(/<formula>OR\((\$[A-Z]+\$?\d+)="Deceased",\1="Resigned"\)<\/formula>/g, (a, ref) => `<formula>OR(${ref}="Deceased",${ref}="Resigned",${ref}="Moved")</formula>`);
+    wb.sheetXml = x;
+  }
   function setMember(wb, p, f) {
     const c = wb.mcol; if (!c.Status) throw new Error('upgrade first');
+    if (f.status === 'Moved') allowMoved(wb);
     if (f.status !== undefined) setMark(wb, c.Status, p.row, f.status);
     for (const [k, col] of [['joined', 'Joined'], ['left', 'Left'], ['ret', 'Return']]) if (f[k] !== undefined) setNum(wb, c[col], p.row, f[k]);
     if (f.bday !== undefined) {
@@ -1023,7 +1073,7 @@ const ATT = (() => {
     setMark(wb, 'A', at, f.last); setMark(wb, 'B', at, f.first);
     parse(wb);
     const p = wb.people.find(q => q.row === at);
-    setMember(wb, p, { status: 'Active', joined: f.joined || null, left: null, ret: null, bday: f.bday || null, note: f.note || null,
+    setMember(wb, p, { status: 'Active', joined: f.joined || null, left: f.left || null, ret: null, bday: f.bday || null, note: f.note || null,
       ...(wb.mcol.ID ? { prow: f.prow || null, initials: f.initials || null, mobile: f.mobile || null, id: f.id || null } : {}) });
     fixDimension(wb); parse(wb);
     return wb.people.find(q => q.row === at);
@@ -1254,9 +1304,11 @@ async function leadLoad(allowUpgrade=true){
 async function leadStart(p){
   L.auth = {key:p.get('k'), refresh:p.get('t')}; L.file = p.get('f');
   if (!L.auth.key || !L.auth.refresh || !L.file) return message('This link is incomplete', 'Please open the page using the full link you were sent. If it still doesn’t work, ask whoever sent it for a fresh one.');
+  if (await deviceBlocked(p, 'lead-'+safeName(p.get('f')))) return;
   message('Opening…', 'Fetching the attendance sheet.');
   try { await leadLoad(); }
   catch(e){ return leadFatal(e); }
+  logThisDevice(p, 'lead-'+safeName(L.file), L.label+' lead');
   document.title = L.label + ' attendance';
   $('h1').textContent = L.label + ' attendance';
   $('sub').textContent = 'Tap a mark for each singer. Changes save automatically.';
@@ -1441,11 +1493,12 @@ document.addEventListener('visibilitychange', ()=>{
 // ORGANISER VIEW — #admin : connect Dropbox once, then hand out links
 // =====================================================================
 async function adminConnect(purpose){
-  const key=$('keyIn').value.trim() || adminStore.get().key || '';
-  if (!key){ $('adminErr').textContent='Paste the app key first.'; return; }
+  const key = purpose==='log' ? ($('logKeyIn').value.trim() || adminStore.get().logKey || '') : ($('keyIn').value.trim() || adminStore.get().key || '');
+  if (!key){ if (purpose==='log') $('devMsg').innerHTML='<span class="warn">Paste the device log app key first.</span>'; else $('adminErr').textContent='Paste the app key first.'; return; }
   const verifier=randStr(64), st=randStr(16);
   const challenge=b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
-  adminStore.patch({key, pkce:{verifier, state:st, purpose:purpose||'organiser'}});
+  if (purpose==='log') adminStore.patch({logKey:key, pkce:{verifier, state:st, purpose, key}});
+  else adminStore.patch({key, pkce:{verifier, state:st, purpose:purpose||'organiser', key}});
   if (window.DEMO) return demoAuthorize(st);
   const u=new URL('https://www.dropbox.com/oauth2/authorize');
   const q={client_id:key, response_type:'code', code_challenge:challenge, code_challenge_method:'S256', redirect_uri:REDIRECT, token_access_type:'offline', state:st};
@@ -1453,22 +1506,36 @@ async function adminConnect(purpose){
   u.search=new URLSearchParams(q);
   location.href=u.toString();
 }
+// links handed to other people, each with its own Dropbox access and passphrase
+const ROLE_LINKS = {
+  committee:{tok:'committee', link:'comLink', phrase:'comPhrase', hash:'view'},
+  events:   {tok:'em',        link:'emLink',  phrase:'emPhrase',  hash:'ev'},
+  members:  {tok:'md',        link:'mdLink',  phrase:'mdPhrase',  hash:'md'}
+};
 async function adminFinish(code, st){
   const a=adminStore.get();
   if (!a.pkce || a.pkce.state!==st) throw new Error('The connection was interrupted. Please try again.');
-  const j=await tokenRequest({code, grant_type:'authorization_code', code_verifier:a.pkce.verifier, redirect_uri:REDIRECT, client_id:a.key});
-  if (a.pkce.purpose==='committee') adminStore.patch({pkce:null, committee:j.refresh_token});
-  else if (a.pkce.purpose==='events'){
-    const old=a.em; const x=await lockToken(j.refresh_token, a.emPhrase||'');
-    adminStore.patch({pkce:null, em:j.refresh_token, emLink:REDIRECT+'#ev&k='+encodeURIComponent(a.key||'')+'&x='+encodeURIComponent(x), emPhrase:null});
+  const client=a.pkce.key||a.key;
+  const j=await tokenRequest({code, grant_type:'authorization_code', code_verifier:a.pkce.verifier, redirect_uri:REDIRECT, client_id:client});
+  const R=ROLE_LINKS[a.pkce.purpose];
+  if (R){
+    const old=a[R.tok]; const x=await lockToken(j.refresh_token, a[R.phrase]||'');
+    adminStore.patch({pkce:null, [R.tok]:j.refresh_token, [R.link]:REDIRECT+'#'+R.hash+'&k='+encodeURIComponent(a.key||'')+'&x='+encodeURIComponent(x), [R.phrase]:null});
     if (old){ try{ await dbx({key:a.key, refresh:old},'rpc','auth/token/revoke'); }catch(e){} }
+  }
+  else if (a.pkce.purpose==='log'){
+    const old=a.log; adminStore.patch({pkce:null, log:j.refresh_token, logKey:client});
+    if (old){ try{ await dbx({key:client, refresh:old},'rpc','auth/token/revoke'); }catch(e){} }
   }
   else adminStore.patch({pkce:null, refresh:j.refresh_token});
 }
-function adminAuth(){ const a=adminStore.get(); return a.refresh ? {key:a.key, refresh:a.refresh} : null; }
+let MD_AUTH=null;   // set on the Member Database Admin page
+function adminAuth(){ if (MD_AUTH) return MD_AUTH; const a=adminStore.get(); return a.refresh ? {key:a.key, refresh:a.refresh} : null; }
+// every link carries the device log's access when it's connected (that app can only reach its own log folder)
+function withLog(link){ const a=adminStore.get(); return (link && a.log && a.logKey) ? link+'&lk='+encodeURIComponent(a.logKey)+'&l='+encodeURIComponent(a.log) : link; }
 function leadLink(fileId){
   const a=adminStore.get();
-  return REDIRECT + '#f=' + encodeURIComponent(fileId) + '&t=' + encodeURIComponent(a.refresh) + '&k=' + encodeURIComponent(a.key);
+  return withLog(REDIRECT + '#f=' + encodeURIComponent(fileId) + '&t=' + encodeURIComponent(a.refresh) + '&k=' + encodeURIComponent(a.key));
 }
 function emRender(){
   const a=adminStore.get(), has=!!a.em;
@@ -1476,39 +1543,48 @@ function emRender(){
   $('openEvPage').href=REDIRECT+'#ev';
   $('emNone').classList.toggle('hidden', has); $('emHas').classList.toggle('hidden', !has);
   if (!$('emPhraseBox').innerHTML){ $('emPhraseBox').innerHTML=phraseBox('emPhrase'); wirePhraseBox('emPhrase'); }
-  if (has) $('emLink').textContent=a.emLink||'';
+  if (has) $('emLink').textContent=withLog(a.emLink||'');
 }
 $('emCreate').onclick=()=>{ const ph=$('emPhrase').value; if (!phraseOk(ph)){ $('adminErr').textContent='Use at least 3 words or 12 characters for the passphrase.'; $('emPhrase').focus(); return; }
   adminStore.patch({emPhrase:ph}); adminConnect('events'); };
 $('emChange').onclick=()=>{ $('emNone').classList.remove('hidden'); $('emHas').classList.add('hidden'); $('emPhrase').value=suggestPhrase(); $('emCreate').textContent='Create new link (stops the old one)'; };
-$('emCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(adminStore.get().emLink); $('emCopy').textContent='Copied \u2713'; setTimeout(()=>$('emCopy').textContent='Copy link',2000); }catch(e){ $('emCopy').textContent='Copy failed \u2014 select the text'; } };
+$('emCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(withLog(adminStore.get().emLink)); $('emCopy').textContent='Copied \u2713'; setTimeout(()=>$('emCopy').textContent='Copy link',2000); }catch(e){ $('emCopy').textContent='Copy failed \u2014 select the text'; } };
 $('emCancel').onclick=()=>confirmBox('Cancel the Events Manager link? It stops working straight away. No other link is affected.', async()=>{
   const a=adminStore.get(); try{ await dbx({key:a.key, refresh:a.em},'rpc','auth/token/revoke'); }catch(e){}
   adminStore.patch({em:null, emLink:null}); emRender();
 }, 'Cancel link');
-function committeeRender(){
-  const a=adminStore.get(), has=!!a.committee;
-  $('aCommittee').classList.toggle('hidden', !adminAuth());
-  $('comNone').classList.toggle('hidden', has); $('comHas').classList.toggle('hidden', !has);
-  if (!has) return;
-  const link=REDIRECT+'#view&k='+encodeURIComponent(a.key||'')+'&t='+encodeURIComponent(a.committee);
-  $('comLink').textContent=link; $('comOpen').href=link;
-  $('comCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(link); $('comCopy').textContent='Copied \u2713'; setTimeout(()=>$('comCopy').textContent='Copy committee link',2000); }catch(e){ $('comCopy').textContent='Copy failed \u2014 select the text'; } };
+function roleCard(pfx, purpose, cardId, label){
+  const R=ROLE_LINKS[purpose], a=adminStore.get(), link=a[R.link], has=!!link;
+  $(cardId).classList.toggle('hidden', !adminAuth());
+  $(pfx+'None').classList.toggle('hidden', has); $(pfx+'Has').classList.toggle('hidden', !has);
+  if (!$(pfx+'PhraseBox').innerHTML){ $(pfx+'PhraseBox').innerHTML=phraseBox(pfx+'Phrase'); wirePhraseBox(pfx+'Phrase'); }
+  if (has) $(pfx+'Link').textContent=withLog(link);
+  $(pfx+'Create').onclick=()=>{ const ph=$(pfx+'Phrase').value; if (!phraseOk(ph)){ $('adminErr').textContent='Use at least 3 words or 12 characters for the passphrase.'; $(pfx+'Phrase').focus(); return; }
+    adminStore.patch({[R.phrase]:ph}); adminConnect(purpose); };
+  $(pfx+'Change').onclick=()=>{ $(pfx+'None').classList.remove('hidden'); $(pfx+'Has').classList.add('hidden'); $(pfx+'Phrase').value=suggestPhrase(); $(pfx+'Create').textContent='Create new link (stops the old one)'; };
+  $(pfx+'Copy').onclick=async()=>{ try{ await navigator.clipboard.writeText(withLog(adminStore.get()[R.link])); $(pfx+'Copy').textContent='Copied \u2713'; setTimeout(()=>$(pfx+'Copy').textContent='Copy link',2000); }catch(e){ $(pfx+'Copy').textContent='Copy failed \u2014 select the text'; } };
+  $(pfx+'Cancel').onclick=()=>confirmBox(`Cancel the ${label} link? It stops working straight away. No other link is affected.`, async()=>{
+    const s=adminStore.get(); try{ await dbx({key:s.key, refresh:s[R.tok]},'rpc','auth/token/revoke'); }catch(e){}
+    adminStore.patch({[R.tok]:null, [R.link]:null}); roleCard(pfx, purpose, cardId, label);
+  }, 'Cancel link');
 }
-$('comCreate').onclick=()=>adminConnect('committee');
+function committeeRender(){
+  roleCard('com','committee','aCommittee','committee');
+  const a=adminStore.get();
+  $('comOld').classList.toggle('hidden', !(a.committee && !a.comLink));   // an older link without a passphrase is still live
+}
+function mdRender(){ roleCard('md','members','aMD','Member Database Admin'); }
 $('memSheet').onchange=()=>{ memSheet=+$('memSheet').value; memEdit=null; renderMembers(); };
-$('amAdd').onclick=addMemberSubmit; $('idRenumber').onclick=renumberIds;
+$('amAdd').onclick=addMemberSubmit; $('idRenumber').onclick=renumberIds; $('idChange').onclick=changeOneId;
 $('setSave').onclick=saveSettings;
 
-$('comCancel').onclick=()=>confirmBox('Cancel the committee link? It stops working straight away. Lead links and your organiser link are not affected.', async()=>{
-  const a=adminStore.get(); try{ await dbx({key:a.key, refresh:a.committee},'rpc','auth/token/revoke'); }catch(e){}
-  adminStore.patch({committee:null}); committeeRender();
-}, 'Cancel link');
 
 // ---------- Committee view: #view&k=..&t=.. (read-only, summary only) ----------
 async function viewStart(p){
   document.body.classList.add('viewonly');
-  const auth={key:p.get('k'), refresh:p.get('t')};
+  if (await deviceBlocked(p, 'committee')) return;
+  let auth={key:p.get('k'), refresh:p.get('t')};
+  if (p.get('x')) auth = await unlockRole(p, 'choir-committee-v1', 'Committee summary');
   if (!auth.key || !auth.refresh) return message('This link is incomplete','Please open the page using the full link you were sent.');
   message('Loading\u2026','Fetching the attendance sheets.');
   try{
@@ -1523,10 +1599,11 @@ async function viewStart(p){
       catch(e){ if (e.auth||e.net) throw e; }
     }
   }catch(e){
-    if (e.auth) return message('This link no longer works','It has been cancelled or replaced. Please ask the organiser for a new one.');
+    if (e.auth){ lsDrop('choir-committee-v1'); return message('This link no longer works','It has been cancelled or replaced. Please ask the organiser for a new one.'); }
     if (e.net) return message('No connection','Couldn\u2019t reach Dropbox. Check you\u2019re online and try again.', ()=>location.reload());
     return message('Couldn\u2019t load the summary','Please try again in a moment.', ()=>location.reload());
   }
+  logThisDevice(p, 'committee', 'Committee');
   if (!adminSheets.length) return message('Nothing to show yet','No attendance sheets were found.');
   document.title='Choir attendance summary';
   $('h1').textContent='Choir attendance summary';
@@ -1543,7 +1620,7 @@ async function adminRender(){
   if (!adminAuth()) $('aDates').classList.add('hidden');
   const auth=adminAuth();
   $('aLinks').classList.toggle('hidden', !auth); $('disconnectBtn').classList.toggle('hidden', !auth);
-  committeeRender(); emRender();
+  committeeRender(); emRender(); mdRender(); devRender();
   if (!auth){ $('connectBtn').textContent='Connect Dropbox'; $('orgLinkBox').classList.add('hidden');
     if (!window.DEMO && /[#&]t=/.test(location.hash)) history.replaceState(null,'',REDIRECT+'#admin&k='+encodeURIComponent(a.key||''));
     return; }
@@ -1551,16 +1628,17 @@ async function adminRender(){
   $('connectBtn').textContent='Reconnect';
   $('orgLinkBox').classList.remove('hidden');
   if (!$('orgPhraseBox').innerHTML){ $('orgPhraseBox').innerHTML=phraseBox('orgPhrase'); wirePhraseBox('orgPhrase'); }
-  const showOrg=()=>{ const s=adminStore.get(); $('orgHas').classList.toggle('hidden', !s.orgLink); if (s.orgLink) $('orgLink').textContent=s.orgLink;
+  const showOrg=()=>{ const s=adminStore.get(); $('orgHas').classList.toggle('hidden', !s.orgLink); if (s.orgLink) $('orgLink').textContent=withLog(s.orgLink);
     $('orgMake').textContent = s.orgLink ? 'Make a new locked link with this passphrase' : 'Create locked organiser link'; };
   $('orgMake').onclick=async()=>{ const ph=$('orgPhrase').value; if (!phraseOk(ph)){ $('adminErr').textContent='Use at least 3 words or 12 characters for the passphrase.'; return; }
     const s=adminStore.get(); const x=await lockToken(s.refresh, ph);
     adminStore.patch({orgLink: REDIRECT+'#admin&k='+encodeURIComponent(s.key||'')+'&x='+encodeURIComponent(x)}); $('adminErr').textContent=''; showOrg(); };
-  $('orgCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(adminStore.get().orgLink); $('orgCopy').textContent='Copied \u2713'; setTimeout(()=>$('orgCopy').textContent='Copy organiser link',2000); }catch(e){ $('orgCopy').textContent='Copy failed \u2014 select the text'; } };
+  $('orgCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(withLog(adminStore.get().orgLink)); $('orgCopy').textContent='Copied \u2713'; setTimeout(()=>$('orgCopy').textContent='Copy organiser link',2000); }catch(e){ $('orgCopy').textContent='Copy failed \u2014 select the text'; } };
   showOrg();
   if (adminStore.get().fromLink) adminStore.patch({fromLink:false});
   // never leave the connection itself in the address bar
   if (!window.DEMO && /[#&]t=|[#&]x=/.test(location.hash)) history.replaceState(null,'',REDIRECT+'#admin');
+  logThisDevice(null, 'organiser', 'Organiser');
   try{ const acct=await dbx(auth,'rpc','users/get_current_account'); $('adminWho').textContent='Dropbox: '+(acct.email||''); }catch(e){}
   adminFiles();
 }
@@ -1612,7 +1690,7 @@ async function adminPrepare(files){
   adminSheets.sort((a,b)=>SEC_ORDER.indexOf(a.code)-SEC_ORDER.indexOf(b.code));
   try{ const n=await ensureIds(auth, adminSheets, false); if (n) $('prepNote').innerHTML+=` <span class="ok">\u2713 Gave member IDs to ${n} singer${n>1?'s':''}.</span>`; }catch(e){}
   $('aDates').classList.toggle('hidden', !adminSheets.length);
-  renderEventList(); renderStats(); renderMembers(); renderSettings();
+  renderEventList(); renderStats(); renderMembers(); renderSettings(); devRender();
 }
 async function adminApplyDate(){
   const iso=$('evDate').value, type=$('evType').value;
@@ -1643,17 +1721,19 @@ async function adminApplyDate(){
 const MON3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmtLong = s => ATT.fmtDate(s);                       // 12 Mar 2019
 const fmtDM = s => { const d=new Date((s-25569)*864e5); return d.getUTCDate()+' '+MON3[d.getUTCMonth()]; };
-let adminSettings = {countSabbatical:true, lookahead:60};
+let adminSettings = {countSabbatical:true, lookahead:60, committeeNudges:true};
 function statusLabel(p){
   if (p.status==='Deceased') return 'In memoriam'+(p.left?' \u00b7 '+fmtLong(p.left):'');
   if (p.status==='Resigned') return 'Resigned'+(p.left?' \u00b7 '+fmtLong(p.left):'');
   if (p.status==='Sabbatical') return 'Sabbatical'+(p.left?' \u00b7 from '+fmtLong(p.left):'')+(p.ret?' to '+fmtLong(p.ret):'');
+  if (p.status==='Moved'){ const to=p.id && allMembers().find(x=>x.p!==p && x.p.id===p.id && x.p.status!=='Moved'); return 'Moved'+(to?' to '+to.sh.label:'')+(p.left?' \u00b7 '+fmtLong(p.left):''); }
+  if (p.left) return 'Active \u00b7 in this voice from '+fmtLong(p.left);
   return 'Active'+(p.joined?' \u00b7 Joined '+fmtLong(p.joined):'');
 }
-const statusClass = p => p.status==='Deceased'?'mem':p.status==='Resigned'?'res':p.status==='Sabbatical'?'sab':'act';
+const statusClass = p => p.status==='Deceased'?'mem':(p.status==='Resigned'||p.status==='Moved')?'res':p.status==='Sabbatical'?'sab':'act';
 async function loadSettings(auth){
   try{ const b=await dbx(auth,'download','files/download',{path:'/settings.json'}); const j=JSON.parse(new TextDecoder().decode(b));
-       adminSettings={countSabbatical: j.countSabbatical!==false, lookahead: Math.min(365, Math.max(7, +j.lookahead||60)), emMobile: j.emMobile||''}; }
+       adminSettings={countSabbatical: j.countSabbatical!==false, lookahead: Math.min(365, Math.max(7, +j.lookahead||60)), emMobile: j.emMobile||'', committeeNudges: j.committeeNudges!==false}; }
   catch(e){ if (e.auth||e.net) throw e; }   // no settings file yet: keep the defaults
 }
 
@@ -1914,7 +1994,8 @@ function renderStats(){
   const st=computeStats();
   drawMonthly($('chartMonthly'), st); drawEvents($('chartEvents'), st);
   $('secCards').innerHTML = adminSheets.map(sh=>sectionCardHTML(sh.label, sh.wb, false)).join('');
-  $('comingUp').innerHTML = comingUpHTML();
+  const nudges = !document.body.classList.contains('viewonly') || adminSettings.committeeNudges!==false;
+  $('comingUp').innerHTML = nudges ? comingUpHTML() : '';
   const head=['', ...st.sections.map(s=>s.name), 'All'];
   $('tblMonthly').innerHTML = statsTable(head, st.monthly.slice().reverse().map(mm=>[
     new Date(Date.UTC(+mm.m.slice(0,4), +mm.m.slice(5)-1,1)).toLocaleDateString('en-GB',{month:'short',year:'2-digit',timeZone:'UTC'}),
@@ -1948,8 +2029,8 @@ function renderMembers(){
   $('memSheet').innerHTML=adminSheets.map((x,i)=>`<option value="${i}"${i===memSheet?' selected':''}>${E(x.label)}</option>`).join('');
   $('memVoice').innerHTML=$('memSheet').innerHTML;
   const list=$('memList'); list.innerHTML='';
-  const dupIni=new Map(); allMembers().forEach(x=>{ if (x.p.initials){ const k=x.p.initials.toUpperCase(); dupIni.set(k,(dupIni.get(k)||0)+1); } });
-  const clashes=[...dupIni].filter(([,n])=>n>1).map(([k])=>allMembers().find(x=>(x.p.initials||'').toUpperCase()===k).p.initials);
+  const dupIni=new Map(); currentMembers().forEach(x=>{ if (x.p.initials){ const k=x.p.initials.toUpperCase(); dupIni.set(k,(dupIni.get(k)||0)+1); } });
+  const clashes=[...dupIni].filter(([,n])=>n>1).map(([k])=>currentMembers().find(x=>(x.p.initials||'').toUpperCase()===k).p.initials);
   $('memDup').innerHTML = clashes.length ? `<span class="warn">\u26a0 Initials used by more than one singer: ${E(clashes.join(', '))}. Change one in the edit form so each is unique.</span>` : '';
   if (!sh.wb.mcol.Status){ list.innerHTML='<p class="sub">This sheet hasn\u2019t been prepared yet. Tap Refresh list above.</p>'; return; }
   sh.wb.people.forEach(p=>{
@@ -1968,7 +2049,7 @@ function renderMemberForm(){
   f.classList.remove('hidden');
   f.innerHTML=`<h3 class="viz-h" style="margin:0 0 6px">Edit \u2014 ${E(p.first)} ${E(p.last)}</h3>
     <div class="mem-grid">
-      <label>Status<select id="mfStatus">${ATT.STATUSES.map(s=>`<option value="${s}"${s===p.status?' selected':''}>${s==='Deceased'?'In memoriam (Deceased)':s}</option>`).join('')}</select></label>
+      <label>Status<select id="mfStatus">${ATT.STATUSES.filter(s=>s!=='Moved'||p.status==='Moved').map(s=>`<option value="${s}"${s===p.status?' selected':''}>${s==='Deceased'?'In memoriam (Deceased)':s}</option>`).join('')}</select></label>
       <label>Joined<input type="date" id="mfJoined" value="${isoOf(p.joined)}"></label>
       <label id="mfFromL"><span id="mfFromT">From</span><input type="date" id="mfFrom" value="${isoOf(p.left)}"></label>
       <label id="mfRetL">Expected return<input type="date" id="mfRet" value="${isoOf(p.ret)}"></label>
@@ -1977,13 +2058,23 @@ function renderMemberForm(){
       ${sh.wb.mcol.ID?`<label>Preferred stack row<select id="mfRow"><option value="">Any</option>${ROW_LABEL.map((l,i)=>`<option value="${i+1}"${p.prow===i+1?' selected':''}>${l}</option>`).join('')}</select></label>
       <label>Initials<input type="text" id="mfIni" maxlength="5" value="${E(p.initials||'')}"><small class="sub" id="mfIniDup"></small></label>
       <label>Mobile<input type="tel" id="mfMob" value="${E(p.mobile||'')}"></label>
-      <label>Member ID<input type="text" id="mfId" maxlength="8" value="${E(p.id||'')}" style="text-transform:uppercase"></label>`:''}
+      <label>Member ID<input type="text" value="${E(p.id||'')}" disabled title="Changed by the organiser"></label>`:''}
     </div>
     <div class="warn" id="mfErr" style="margin-top:8px"></div>
-    <div class="row" style="margin-top:10px"><button class="btn primary" id="mfSave">Save</button><button class="btn" id="mfCancel">Cancel</button></div>`;
+    <div class="row" style="margin-top:10px"><button class="btn primary" id="mfSave">Save</button><button class="btn" id="mfCancel">Cancel</button>${p.status!=='Moved' && sh.wb.mcol.ID && adminSheets.length>1?'<button class="btn link" id="mfMove">Move to another voice\u2026</button>':''}</div>
+    <div id="mvBox" class="hidden" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+      <div class="mem-grid">
+        <label>Move to<select id="mvTo">${adminSheets.filter(x=>x!==sh).map(x=>`<option value="${adminSheets.indexOf(x)}">${E(x.label)}</option>`).join('')}</select></label>
+        <label>From<input type="date" id="mvDate" value="${todayISO()}"></label>
+      </div>
+      <p class="sub" style="margin:8px 0 0">They keep their member ID, initials, joined date, birthday and mobile. Attendance before this date stays in ${E(sh.label)}.</p>
+      <div class="warn" id="mvErr" style="margin-top:6px"></div>
+      <div class="row" style="margin-top:8px"><button class="btn primary" id="mvGo">Move</button></div>
+    </div>`;
   const sync=()=>{ const s=$('mfStatus').value; $('mfFromL').classList.toggle('hidden', s==='Active'); $('mfRetL').classList.toggle('hidden', s!=='Sabbatical'); $('mfFromT').textContent = s==='Sabbatical' ? 'From' : 'On'; };
   $('mfStatus').onchange=sync; sync();
-  if ($('mfIni')){ const chk=()=>{ const v=$('mfIni').value.trim().toUpperCase(); const o=v && allMembers().find(x=>x.p!==p && (x.p.initials||'').toUpperCase()===v); $('mfIniDup').innerHTML = o ? `<span class="warn">Same as ${E(o.p.first)} ${E(o.p.last)} (${E(o.sh.label)})</span>` : ''; }; $('mfIni').oninput=chk; chk(); }
+  if ($('mfMove')){ $('mfMove').onclick=()=>$('mvBox').classList.toggle('hidden'); $('mvGo').onclick=()=>moveMember(sh, p); }
+  if ($('mfIni')){ const chk=()=>{ const v=$('mfIni').value.trim().toUpperCase(); const o=v && currentMembers().find(x=>x.p!==p && !(p.id && x.p.id===p.id) && (x.p.initials||'').toUpperCase()===v); $('mfIniDup').innerHTML = o ? `<span class="warn">Same as ${E(o.p.first)} ${E(o.p.last)} (${E(o.sh.label)})</span>` : ''; }; $('mfIni').oninput=chk; chk(); }
   $('mfCancel').onclick=()=>{ memEdit=null; renderMemberForm(); };
   $('mfSave').onclick=()=>saveMember(sh, p);
 }
@@ -1991,18 +2082,9 @@ async function saveMember(sh, p){
   const status=$('mfStatus').value, from=serOf($('mfFrom').value), ret=serOf($('mfRet').value);
   if (status!=='Active' && !from){ $('mfErr').textContent = status==='Sabbatical' ? 'Enter the date the sabbatical starts.' : status==='Deceased' ? 'Enter the date they passed away.' : 'Enter the date they resigned.'; return; }
   if (status==='Sabbatical' && ret!=null && ret<=from){ $('mfErr').textContent='The return date must be after the start date.'; return; }
-  const f={status, joined:serOf($('mfJoined').value), left:status==='Active'?null:from, ret:status==='Sabbatical'?ret:null, bday:$('mfB').value?readBday('mfB'):(p.bday&&!p.bday.y?p.bday:null), note:$('mfNote').value.trim(),
+  const f={status, joined:serOf($('mfJoined').value), left:status==='Active'?(p.status==='Active'?(p.left||null):null):from, ret:status==='Sabbatical'?ret:null, bday:$('mfB').value?readBday('mfB'):(p.bday&&!p.bday.y?p.bday:null), note:$('mfNote').value.trim(),
     ...($('mfRow')?{prow:+$('mfRow').value||null, initials:$('mfIni').value.trim(), mobile:$('mfMob').value.trim()}:{})};
   let newId=null;
-  if ($('mfId')){
-    const v=$('mfId').value.trim().toUpperCase();
-    if (v!==(p.id||'')){
-      if (!/^M\d{3,}$/.test(v)){ $('mfErr').textContent='A member ID is M followed by at least 3 digits, e.g. M042.'; return; }
-      const who=allMembers().find(x=>x.p.id===v && x.p!==p);
-      if (who){ $('mfErr').textContent=`${v} already belongs to ${who.p.first} ${who.p.last} (${who.sh.label}).`; return; }
-      newId=v; f.id=v;
-    }
-  }
   $('mfSave').disabled=true; $('mfErr').textContent='';
   const key=p.last+'|'+p.first, oldId=p.id||idKey(sh,p);
   try{
@@ -2013,13 +2095,60 @@ async function saveMember(sh, p){
     $('memMsg').innerHTML=`<span class="ok">\u2713 Saved ${E(p.first)} ${E(p.last)}</span>`;
   }catch(e){ $('mfSave').disabled=false; $('mfErr').textContent = e.net ? 'No connection \u2014 not saved.' : 'Couldn\u2019t save \u2014 please try again.'; }
 }
+async function moveMember(sh, p){
+  const to=adminSheets[+$('mvTo').value], date=serOf($('mvDate').value), err=$('mvErr');
+  if (!to || !date){ err.textContent='Choose the voice and the date.'; return; }
+  if (to.wb.people.some(q=>q.last.toLowerCase()===p.last.toLowerCase() && q.first.toLowerCase()===p.first.toLowerCase())){
+    err.textContent=`${p.first} ${p.last} is already in the ${to.label} sheet. Edit that entry instead.`; return; }
+  confirmBox(`Move ${p.first} ${p.last} from ${sh.label} to ${to.label} from ${fmtLong(date)}?`, async()=>{
+    $('mvGo').disabled=true; err.textContent='';
+    const key=p.last+'|'+p.first, d=fmtLong(date);
+    try{
+      // first add them to the new voice (same ID and details), then close off the old row
+      const r1=await processSheet(adminAuth(), to.f, wb=>{ ATT.addMember(wb, {first:p.first, last:p.last, joined:p.joined, left:date, bday:p.bday, prow:p.prow, initials:p.initials, mobile:p.mobile, id:p.id,
+        note:`Moved from ${sh.label} on ${d}`}); return {changed:true}; });
+      to.wb=r1.wb;
+      const r2=await processSheet(adminAuth(), sh.f, wb=>{ const q=wb.people.find(x=>x.last+'|'+x.first===key); if (!q) throw new Error('missing'); ATT.setMember(wb, q, {status:'Moved', left:date, ret:null, note:`Moved to ${to.label} on ${d}`}); return {changed:true}; });
+      sh.wb=r2.wb; memEdit=null; renderMembers(); renderStats(); idSelectRender();
+      $('memMsg').innerHTML=`<span class="ok">\u2713 ${E(p.first)} ${E(p.last)} moved to ${E(to.label)} from ${E(d)}.</span>`;
+    }catch(e){ $('mvGo').disabled=false; err.textContent = e.net ? 'No connection \u2014 not moved.' : 'Couldn\u2019t finish the move \u2014 please check both sheets and try again.'; }
+  }, 'Move');
+}
 function clearAddForm(){ ['amFirst','amLast','amB','amRow','amMob'].forEach(id=>{ if ($(id)) $(id).value=''; }); }
 const allMembers = () => adminSheets.flatMap(sh=>sh.wb.people.map(p=>({sh,p})));
+const currentMembers = () => { const all=allMembers(); return all.filter(x=>!(x.p.status==='Moved' && x.p.id && all.some(y=>y.p!==x.p && y.p.id===x.p.id))); };
+function idSelectRender(){
+  const sel=$('idWho'); if (!sel) return; const was=sel.value;
+  const all=currentMembers().filter(x=>x.p.id).sort((a,b)=>a.p.id.localeCompare(b.p.id, undefined, {numeric:true}));
+  sel.innerHTML='<option value="">Choose a member\u2026</option>'+all.map(x=>`<option value="${E(x.p.id)}">${E(x.p.id)} \u00b7 ${E(x.p.first)} ${E(x.p.last)} (${E(x.sh.label)})</option>`).join('');
+  sel.value=all.some(x=>x.p.id===was)?was:'';
+}
+async function changeOneId(){
+  const old=$('idWho').value, v=$('idNew').value.trim().toUpperCase(), msg=$('idMsg');
+  if (!old){ msg.innerHTML='<span class="warn">Choose a member first.</span>'; return; }
+  if (!/^M\d{3,}$/.test(v)){ msg.innerHTML='<span class="warn">A member ID is M followed by at least 3 digits, e.g. M042.</span>'; return; }
+  if (v===old){ msg.innerHTML='<span class="warn">That\u2019s already their ID.</span>'; return; }
+  const who=allMembers().find(x=>x.p.id===v); if (who){ msg.innerHTML=`<span class="warn">${E(v)} already belongs to ${E(who.p.first)} ${E(who.p.last)} (${E(who.sh.label)}).</span>`; return; }
+  const rows=allMembers().filter(x=>x.p.id===old), {p}=currentMembers().find(x=>x.p.id===old);
+  $('idChange').disabled=true; msg.textContent='Saving\u2026';
+  try{
+    for (const sh of adminSheets){
+      const keys=rows.filter(x=>x.sh===sh).map(x=>x.p.last+'|'+x.p.first); if (!keys.length) continue;
+      const r=await processSheet(adminAuth(), sh.f, wb=>{ for (const k of keys){ const q=wb.people.find(x=>x.last+'|'+x.first===k); if (q) ATT.setMember(wb, q, {id:v}); } return {changed:true}; });
+      sh.wb=r.wb;
+    }
+    renderMembers();
+    try{ await remapEventIds(adminAuth(), {[old]:v}); msg.innerHTML=`<span class="ok">\u2713 ${E(p.first)} ${E(p.last)} is now ${E(v)}.</span>`; }
+    catch(e){ msg.innerHTML='<span class="warn">ID changed, but the events file couldn\u2019t be updated \u2014 tap Refresh list and try again.</span>'; }
+    $('idNew').value=''; idSelectRender();
+  }catch(e){ msg.innerHTML='<span class="warn">'+(e.net?'No connection \u2014 not saved.':'Couldn\u2019t save \u2014 please try again.')+'</span>'; }
+  $('idChange').disabled=false;
+}
 function renumberIds(){
-  const n=allMembers().length;
+  const n=currentMembers().length;
   confirmBox(`Renumber all ${n} members M001, M002 \u2026 in order of joining date? Event replies and stack places will be updated to match.`, async ()=>{
     $('idRenumber').disabled=true; $('idMsg').textContent='Renumbering\u2026';
-    try{ const c=await ensureIds(adminAuth(), adminSheets, true); $('idMsg').innerHTML=`<span class="ok">\u2713 ${c?`Renumbered ${c} member${c>1?'s':''}`:'Already in joining order \u2014 nothing to change'}.</span>`; renderMembers(); }
+    try{ const c=await ensureIds(adminAuth(), adminSheets, true); $('idMsg').innerHTML=`<span class="ok">\u2713 ${c?`Renumbered ${c} member${c>1?'s':''}`:'Already in joining order \u2014 nothing to change'}.</span>`; renderMembers(); idSelectRender(); }
     catch(e){ $('idMsg').innerHTML='<span class="warn">Couldn\u2019t finish \u2014 check the connection, then tap Refresh list and try again.</span>'; }
     $('idRenumber').disabled=false;
   }, 'Renumber');
@@ -2041,12 +2170,12 @@ async function addMemberSubmit(){
 }
 function renderSettings(){
   $('aSettings').classList.toggle('hidden', !adminSheets.length);
-  $('setSab').checked=adminSettings.countSabbatical; $('setLook').value=adminSettings.lookahead;
+  $('setSab').checked=adminSettings.countSabbatical; $('setLook').value=adminSettings.lookahead; $('setNudge').checked=adminSettings.committeeNudges!==false; idSelectRender();
 }
 async function saveSettings(){
   const look=Math.round(+$('setLook').value);
   if (!(look>=7 && look<=365)){ $('setMsg').innerHTML='<span class="warn">Choose between 7 and 365 days.</span>'; return; }
-  const next=Object.assign({}, adminSettings, {countSabbatical:$('setSab').checked, lookahead:look});
+  const next=Object.assign({}, adminSettings, {countSabbatical:$('setSab').checked, lookahead:look, committeeNudges:$('setNudge').checked});
   try{
     await dbx(adminAuth(),'upload','files/upload',{path:'/settings.json', mode:'overwrite', mute:true}, new TextEncoder().encode(JSON.stringify(next)));
     adminSettings=next; renderStats(); $('setMsg').innerHTML='<span class="ok">\u2713 Saved \u2014 the committee page uses these too.</span>';
@@ -2096,6 +2225,181 @@ $('disconnectBtn').onclick=()=>confirmBox('Disconnect your Dropbox? Every lead l
 }, 'Disconnect');
 
 // =====================================================================
+// =====================================================================
+// Locked links for other people, the Member Database Admin page, and the device log
+// =====================================================================
+const lsRead = k => { try{ return JSON.parse(localStorage.getItem(k)||'{}'); }catch(e){ return {}; } };
+const lsWrite = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const lsDrop = k => { try{ localStorage.removeItem(k); }catch(e){} };
+const safeName = s => String(s||'').replace(/[^A-Za-z0-9_-]/g,'_');
+
+// passphrase once per device (if they tick "remember"), then straight in
+async function unlockRole(p, storeKey, title){
+  const key=p.get('k'), x=p.get('x'), s=lsRead(storeKey);
+  if (s.x===x && s.refresh) return {key, refresh:s.refresh};
+  const r=await askPassphrase(x, title);
+  if (r.remember) lsWrite(storeKey, {x, refresh:r.token});
+  return {key, refresh:r.token};
+}
+
+// ---------- device log (a separate Dropbox app that can only reach its own folder) ----------
+const DEV_LS='choir-device-v1';
+function deviceId(){ const s=lsRead(DEV_LS); if (!s.id){ s.id=randStr(12); lsWrite(DEV_LS, s); } return s.id; }
+// a short, readable code for a device: the same browser always shows the same 6 characters
+function devCode(id){
+  let h=0x811c9dc5; for (const ch of String(id)){ h^=ch.charCodeAt(0); h=Math.imul(h, 0x01000193)>>>0; }
+  let h2=h^0x5bd1e995; for (const ch of String(id).split('').reverse()){ h2^=ch.charCodeAt(0); h2=Math.imul(h2, 0x01000193)>>>0; }
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let out='', v=h, w=h2;
+  for (let i=0;i<6;i++){ out+=A[(i<3?v:w)&31]; if (i<3) v>>>=5; else w>>>=5; }
+  return out;
+}
+function deviceLabel(){
+  const u=navigator.userAgent||'';
+  const os = /iPhone/.test(u)?'iPhone' : (/iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints>1))?'iPad'
+    : /Android/.test(u)?(/Mobile/.test(u)?'Android phone':'Android tablet') : /CrOS/.test(u)?'Chromebook'
+    : /Windows/.test(u)?'Windows PC' : /Macintosh|Mac OS/.test(u)?'Mac' : /Linux/.test(u)?'Linux PC' : 'Device';
+  const br = /Edg\//.test(u)?'Edge' : /SamsungBrowser/.test(u)?'Samsung Internet' : /OPR\//.test(u)?'Opera'
+    : /Firefox|FxiOS/.test(u)?'Firefox' : /CriOS|Chrome\//.test(u)?'Chrome' : /Safari/.test(u)?'Safari' : 'browser';
+  return os+' · '+br;
+}
+function logAuthFrom(p){
+  if (p){ const lk=p.get('lk'), l=p.get('l'); return lk&&l ? {key:lk, refresh:l} : null; }
+  const a=adminStore.get(); return a.log&&a.logKey ? {key:a.logKey, refresh:a.log} : null;
+}
+async function readBlocked(auth){
+  try{ const j=JSON.parse(new TextDecoder().decode(await dbx(auth,'download','files/download',{path:'/blocked.json'}))); return new Set(j.ids||[]); }
+  catch(e){ if (e.auth||e.net) throw e; return new Set(); }
+}
+// true (and a message shown) when the organiser has blocked this browser
+async function deviceBlocked(p, role){
+  const auth=logAuthFrom(p); if (!auth) return false;
+  try{ if ((await readBlocked(auth)).has(role+'|'+deviceId())){
+    message('This device has been blocked','The organiser has stopped this link working on this device. If that’s a mistake, please contact the organiser.'); return true; } }
+  catch(e){}
+  return false;
+}
+// record this browser against a link: once a day is plenty
+async function logThisDevice(p, role, label){
+  const auth=logAuthFrom(p); if (!auth) return;
+  $('devCode').textContent='This device: #'+devCode(deviceId());
+  const s=lsRead(DEV_LS), today=todayISO(); s.first=s.first||{}; s.last=s.last||{};
+  if (s.last[role]===today) return;
+  const id=deviceId(); s.first[role]=s.first[role]||today;
+  const entry={role, label, id:id, device:deviceLabel(), first:s.first[role], last:today};
+  try{
+    await dbx(auth,'upload','files/upload',{path:'/devices/'+safeName(role)+'/'+id+'.json', mode:'overwrite', mute:true}, new TextEncoder().encode(JSON.stringify(entry)));
+    s.last[role]=today; s.id=id; lsWrite(DEV_LS, s);
+  }catch(e){}
+}
+
+// ---------- organiser: devices card ----------
+let devSeq=0, devData=null;
+const daysAgo = iso => { const d=Math.round((Date.parse(todayISO())-Date.parse(iso))/864e5); return d<=0?'today':d===1?'yesterday':d+' days ago'; };
+async function devRender(){
+  const a=adminStore.get(), on=!!(a.log&&a.logKey);
+  $('aDev').classList.toggle('hidden', !adminAuth() || !!MD_AUTH);
+  $('devNone').classList.toggle('hidden', on); $('devHas').classList.toggle('hidden', !on);
+  if (!on){ $('logKeyIn').value=a.logKey||''; return; }
+  const seq=++devSeq, auth=logAuthFrom(null);
+  try{
+    let entries=[];
+    try{
+      let r=await dbx(auth,'rpc','files/list_folder',{path:'/devices', recursive:true}); entries=r.entries;
+      while (r.has_more){ r=await dbx(auth,'rpc','files/list_folder/continue',{cursor:r.cursor}); entries=entries.concat(r.entries); }
+    }catch(e){ if (e.auth||e.net) throw e; }
+    const files=entries.filter(e=>e['.tag']==='file' && /\.json$/i.test(e.name));
+    const items=(await Promise.all(files.map(async f=>{ try{ const j=JSON.parse(new TextDecoder().decode(await dbx(auth,'download','files/download',{path:f.path_lower||f.path_display}))); j.path=f.path_display; return j; }catch(e){ return null; } }))).filter(Boolean);
+    const blocked=await readBlocked(auth);
+    if (seq!==devSeq) return;
+    devData={items, blocked};
+    devDraw();
+  }catch(e){
+    if (seq!==devSeq) return;
+    $('devList').innerHTML = e.auth ? '<p class="warn">The device log connection no longer works. Disconnect it and connect again.</p>' : '<p class="warn">Couldn’t read the device log. Check your connection and tap Refresh.</p>';
+  }
+}
+function devDraw(){
+  const a=adminStore.get(), {items, blocked}=devData, weekAgo=Date.parse(todayISO())-7*864e5;
+  const roles=[];   // the links you've issued, in a fixed order, then anything else seen in the log
+  for (const sh of adminSheets) roles.push({role:'lead-'+safeName(sh.f.id), label:sh.label+' lead'});
+  if (a.comLink||a.committee) roles.push({role:'committee', label:'Committee'});
+  if (a.emLink) roles.push({role:'events', label:'Events Manager'});
+  if (a.mdLink) roles.push({role:'members', label:'Member Database Admin'});
+  roles.push({role:'organiser', label:'Organiser (you)'});
+  for (const it of items) if (!roles.some(r=>r.role===it.role)) roles.push({role:it.role, label:it.label||it.role});
+  $('devList').innerHTML = roles.map(r=>{
+    const mine=items.filter(i=>i.role===r.role).sort((x,y)=>(y.last||'').localeCompare(x.last||''));
+    const live=mine.filter(i=>!blocked.has(i.role+'|'+i.id)), fresh=live.some(i=>Date.parse(i.first)>=weekAgo);
+    const many = live.length>2 && r.role!=='committee';
+    const pill = !mine.length ? '<span class="sub">no devices yet</span>'
+      : `<span class="pill ${many?'warnp':'okp'}">${live.length} device${live.length===1?'':'s'}</span>${fresh?' <span class="pill newp">new</span>':''}`;
+    return `<div class="dev-role"><div class="dev-h"><b>${E(r.label)}</b><span>${pill}</span></div>`+mine.map(i=>{
+      const blk=blocked.has(i.role+'|'+i.id), isNew=Date.parse(i.first)>=weekAgo;
+      return `<div class="dev-it${blk?' blk':''}"><span>${E(i.device||'Device')} · <b>#${E(devCode(i.id))}</b> · last used ${E(daysAgo(i.last))}${isNew?' · first seen '+E(daysAgo(i.first)):''}${blk?' · blocked':''}</span>
+        <span class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn" data-blk="${E(i.role+'|'+i.id)}">${blk?'Unblock':'Block'}</button><button class="btn link" data-rm="${E(i.path)}">Remove</button></span></div>`;
+    }).join('')+'</div>';
+  }).join('');
+  $('devList').querySelectorAll('[data-blk]').forEach(b=>b.onclick=()=>devBlock(b.dataset.blk));
+  $('devList').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>confirmBox('Remove this device from the list? If it opens the link again it reappears as a new device.', async()=>{
+    try{ await dbx(logAuthFrom(null),'rpc','files/delete_v2',{path:b.dataset.rm}); }catch(e){}
+    devRender();
+  }, 'Remove'));
+}
+async function devBlock(id){
+  const auth=logAuthFrom(null), was=devData.blocked.has(id);
+  const go=async()=>{
+    try{
+      const set=await readBlocked(auth); if (was) set.delete(id); else set.add(id);
+      await dbx(auth,'upload','files/upload',{path:'/blocked.json', mode:'overwrite', mute:true}, new TextEncoder().encode(JSON.stringify({ids:[...set]})));
+      $('devMsg').innerHTML=`<span class="ok">✓ Device ${was?'unblocked':'blocked'}.</span>`;
+    }catch(e){ $('devMsg').innerHTML='<span class="warn">Couldn’t save — check your connection and try again.</span>'; }
+    devRender();
+  };
+  if (was) go(); else confirmBox('Block this device on this link? It won’t be able to open this link until you unblock it. Its other links, and other devices, are not affected.', go, 'Block');
+}
+$('logConnect').onclick=()=>{ $('devMsg').textContent=''; adminConnect('log'); };
+$('devRefresh').onclick=()=>devRender();
+$('logDisconnect').onclick=()=>confirmBox('Disconnect the device log? Links stop recording devices and blocks stop applying. The log itself stays in Dropbox. Links you send afterwards won’t include it.', async()=>{
+  const auth=logAuthFrom(null); try{ if (auth) await dbx(auth,'rpc','auth/token/revoke'); }catch(e){}
+  adminStore.patch({log:null}); devRender(); committeeRender(); emRender(); mdRender(); adminFiles();
+}, 'Disconnect');
+
+// ---------- Member Database Admin page: #md&k=..&x=.. ----------
+async function mdStart(p){
+  document.body.classList.add('mdmode');
+  if (p.get('x')){
+    if (await deviceBlocked(p, 'members')) return;
+    MD_AUTH=await unlockRole(p, 'choir-members-v1', 'Member database');
+  } else {
+    const a=adminStore.get();
+    if (!a.refresh) return message('This link is incomplete','Please open the page using the full link you were sent.');
+    MD_AUTH={key:a.key, refresh:a.refresh};   // the organiser's own browser
+  }
+  message('Loading…','Fetching the member records.');
+  try{
+    let r=await dbx(MD_AUTH,'rpc','files/list_folder',{path:'', recursive:true}), entries=r.entries;
+    while (r.has_more){ r=await dbx(MD_AUTH,'rpc','files/list_folder/continue',{cursor:r.cursor}); entries=entries.concat(r.entries); }
+    const files=entries.filter(e=>e['.tag']==='file' && /\.xlsx$/i.test(e.name) && !/^\/backups\//i.test(e.path_display||'') && (e.path_display||'').toLowerCase()!=='/events.xlsx');
+    adminSheets=[];
+    for (const f of files){
+      try{ const res=await processSheet(MD_AUTH, f, null); adminSheets.push({f, label:labelFor(res.wb, f.name), wb:res.wb, code:ATT.sectionCode(res.wb.title||f.name)}); }
+      catch(e){ if (e.auth||e.net) throw e; }
+    }
+    adminSheets.sort((a,b)=>SEC_ORDER.indexOf(a.code)-SEC_ORDER.indexOf(b.code));
+    await ensureIds(MD_AUTH, adminSheets, false);
+  }catch(e){
+    if (e.auth){ lsDrop('choir-members-v1'); return message('This link no longer works','It has been cancelled or replaced. Please ask the organiser for a new link and passphrase.'); }
+    if (e.net) return message('No connection','Couldn’t reach Dropbox. Check you’re online and try again.', ()=>location.reload());
+    return message('Couldn’t load','Please try again in a moment.', ()=>location.reload());
+  }
+  if (!adminSheets.length) return message('Nothing to show yet','No attendance sheets were found.');
+  document.title='Member database'; $('h1').textContent='Member database';
+  $('sub').textContent='Add and update choir members. Changes save straight to the voice sheets.';
+  $('memTitle').textContent='Members';
+  show('vAdmin'); renderMembers();
+  if (p.get('x')) logThisDevice(p, 'members', 'Member Database Admin');
+}
+
 async function start(){
   const qs=new URLSearchParams(location.search);
   if (qs.get('code') || qs.get('error')){
@@ -2110,6 +2414,7 @@ async function start(){
   const h=(window.DEMO_HASH!=null?window.DEMO_HASH:location.hash).slice(1);
   const hp=new URLSearchParams(h);
   if (hp.has('ev')) return evStart(hp);
+  if (hp.has('md')) return mdStart(hp);
   if ((h==='admin' || hp.has('admin')) && hp.get('x') && !adminStore.get().refresh){
     $('lockRememberRow').classList.add('hidden');
     const r=await askPassphrase(hp.get('x'), 'Organiser page');
@@ -2229,6 +2534,7 @@ async function evStart(p){
   const a=adminStore.get();
   if (!x && a.refresh) EVS.auth={key:a.key, refresh:a.refresh};
   else if (x){
+    if (await deviceBlocked(p, 'events')) return;
     const s=evStore.get();
     if (s.x===x && s.refresh) EVS.auth={key:s.key, refresh:s.refresh};
     else {
@@ -2236,7 +2542,7 @@ async function evStart(p){
       EVS.auth={key, refresh:r.token};
       if (r.remember) evStore.set({x, key, refresh:r.token});
     }
-    history.replaceState(null,'',REDIRECT+'#ev&k='+encodeURIComponent(key)+'&x='+encodeURIComponent(x));
+    history.replaceState(null,'',REDIRECT+'#ev&k='+encodeURIComponent(key)+'&x='+encodeURIComponent(x)+(p.get('l')?'&lk='+encodeURIComponent(p.get('lk'))+'&l='+encodeURIComponent(p.get('l')):''));
   } else return message('This link is incomplete','Please open the page using the full link you were sent.');
   message('Loading…','Fetching the sheets and events.');
   try{ await evLoadAll(); }
@@ -2247,6 +2553,7 @@ async function evStart(p){
   }
   document.title='Choir events'; $('h1').textContent='Choir events'; $('sub').textContent='Who can sing at each concert or event, and where they stand.';
   show('vEv'); evRender();
+  if (x) logThisDevice(p, 'events', 'Events Manager');
 }
 async function evLoadAll(){
   const auth=EVS.auth;
@@ -2291,12 +2598,17 @@ async function ensureIds(auth, sheets, renumber){
   const ok = id => /^M\d{3,}$/.test(id||'');
   const byJoin=(a,b)=>((a.p.joined??9e9)-(b.p.joined??9e9)) || a.p.last.localeCompare(b.p.last) || a.p.first.localeCompare(b.p.first);
   const assign=new Map(), map={};
-  if (renumber){ all.slice().sort(byJoin).forEach((x,i)=>assign.set(x, 'M'+String(i+1).padStart(3,'0'))); }
+  if (renumber){
+    const persons=new Map();   // one entry per person: a singer who moved voice has a row in two sheets with the same ID
+    all.slice().sort(byJoin).forEach(x=>{ const k=ok(x.p.id)?x.p.id:idKey(x.sh,x.p); if (!persons.has(k)) persons.set(k, []); persons.get(k).push(x); });
+    [...persons.values()].forEach((rows,i)=>rows.forEach(x=>assign.set(x, 'M'+String(i+1).padStart(3,'0'))));
+  }
   else {
     let max=all.reduce((m,x)=>{ const k=(x.p.id||'').match(/^M(\d+)$/); return k?Math.max(m,+k[1]):m; },0);
     all.filter(x=>!ok(x.p.id)).sort(byJoin).forEach(x=>assign.set(x, 'M'+String(++max).padStart(3,'0')));
   }
   for (const [x,id] of assign){ if (x.p.id===id) assign.delete(x); else { map[x.p.id||idKey(x.sh,x.p)]=id; map[idKey(x.sh,x.p)]=id; } }
+  const changed=new Set([...assign.values()]);
   // blank initials get ones nobody else in the choir has
   const taken=new Set(all.map(x=>x.p.initials).filter(Boolean)), ini=new Map();
   all.filter(x=>!x.p.initials).sort(byJoin).forEach(x=>{ const v=ATT.uniqueInitials(x.p, taken); taken.add(v); ini.set(x, v); });
@@ -2308,7 +2620,7 @@ async function ensureIds(auth, sheets, renumber){
     sh.wb=r.wb;
   }
   await remapEventIds(auth, map);
-  return assign.size;
+  return changed.size;
 }
 // save a change to Events.xlsx; on a clash with someone else's save, reload and apply the change again
 async function evSave(change){
