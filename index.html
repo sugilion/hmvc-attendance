@@ -413,8 +413,8 @@ body.viewonly #aStats{margin-top:0!important}
       <label class="set-row"><input type="checkbox" id="setNudge"> Show birthdays and pin awards on the committee and Member Database pages <span class="sub">(you always see them here)</span></label>
       <label class="set-row"><input type="checkbox" id="setSab"> Count sabbaticals towards years of membership</label>
       <label class="set-row">Show birthdays and pins coming up in the next <input type="number" id="setLook" min="7" max="365" step="1" style="width:5em"> days</label>
-      <label style="display:block;margin-top:10px;font-size:14px">Uniform choices for concerts and events <span class="sub">(one per line)</span>
-        <textarea id="setUni" rows="4" style="width:100%;margin-top:4px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)" placeholder="Black suit, red tie&#10;Choir polo shirt&#10;Smart casual"></textarea></label>
+      <label style="display:block;margin-top:10px;font-size:14px">Uniform and accessories choices for concerts and events <span class="sub">(one per line; the Events Manager can tick several)</span>
+        <textarea id="setUni" rows="4" style="width:100%;margin-top:4px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)" placeholder="Black suit&#10;Red tie&#10;Choir polo shirt&#10;Black folder"></textarea></label>
       <div class="row" style="margin-top:10px"><button class="btn primary" id="setSave">Save settings</button></div>
       <div id="setMsg" style="margin-top:8px;font-size:14px"></div>
       <h3 class="viz-h" style="margin-top:18px">Member IDs</h3>
@@ -429,14 +429,14 @@ body.viewonly #aStats{margin-top:0!important}
       <p class="sub" style="margin-bottom:8px">Attendance = singers marked ✓ as a share of everyone with a mark for that date (blank cells don’t count). Tap or hover a chart for figures.</p>
       <p id="statsHead" class="viz-head"></p>
       <div id="comingUp" style="margin-top:10px"></div>
-      <h3 class="viz-h" style="margin-top:6px">Section summaries</h3>
-      <div id="secCards"></div>
-      <h3 class="viz-h" id="monthlyTitle" style="margin-top:22px">Rehearsals — monthly average</h3>
+      <h3 class="viz-h" id="monthlyTitle" style="margin-top:6px">Rehearsals — monthly average</h3>
       <div id="chartMonthly" class="viz-chart"></div>
       <details class="viz-fig"><summary>Show figures</summary><div id="tblMonthly"></div></details>
       <h3 class="viz-h" style="margin-top:22px">Concerts &amp; events</h3>
       <div id="chartEvents" class="viz-chart"></div>
       <details class="viz-fig"><summary>Show figures</summary><div id="tblEvents"></div></details>
+      <h3 class="viz-h" style="margin-top:22px">Section summaries</h3>
+      <div id="secCards"></div>
     </div>
     <div class="foot"><span id="adminWho"></span><button class="btn link hidden" id="disconnectBtn">Disconnect &amp; cancel all links</button></div>
   </div>
@@ -515,7 +515,7 @@ body.viewonly #aStats{margin-top:0!important}
     </details>
     <details class="card hidden" id="planCard" style="margin-top:12px">
       <summary><b>Stack plan — preferred rows</b></summary>
-      <p class="sub" style="margin:8px 0">Where your singers would like to stand. Tap a singer, then tap a place in another row (or “No preference”). The Events Manager starts each concert stack from this and has the final say with the MD. Other sections are shown greyed out.</p>
+      <p class="sub" style="margin:8px 0">Where your singers would like to stand: row and place. Tap a singer, then tap an empty place, another of your singers to swap them, or “No preference”. The Events Manager starts each concert stack from this and has the final say with the MD. Other sections are shown greyed out.</p>
       <div class="set-row">Rows <span id="planRows" class="row" style="gap:4px"></span></div>
       <div id="planBox" class="stackwrap"></div>
       <div class="stk-aud" id="planAud" style="text-align:center;margin-top:6px"></div>
@@ -571,7 +571,7 @@ const ATT = (() => {
   const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const TYPES = ['Rehearsal', 'Concert', 'Event'];
   const BASE_COLS = ['Status', 'Joined', 'Left', 'Return', 'Birthday', 'Note'];
-  const EXTRA_COLS = ['Row', 'Initials', 'Mobile', 'ID'];
+  const EXTRA_COLS = ['Row', 'Initials', 'Mobile', 'ID', 'Pos'];
   const MEMBER_COLS = BASE_COLS.concat(EXTRA_COLS);
   const sectionCode = t => { t = (t || '').toLowerCase(); return /top/.test(t) ? 'TT' : /second/.test(t) ? 'ST' : /bari/.test(t) ? 'BR' : /bass/.test(t) ? 'BS' : 'XX'; };
   const autoInitials = p => ((p.first || '').trim()[0] || '').toUpperCase() + ((p.last || '').replace(/^(mc|mac|o['\u2019])/i, m => m[0]).trim()[0] || '').toUpperCase();
@@ -753,7 +753,8 @@ const ATT = (() => {
       people.push({ row: r, last: String(last || '').trim(), first: String(first || '').trim(), marks,
         status: normStatus(st), joined: toSerial(m('Joined')), left: toSerial(m('Left')), ret: toSerial(m('Return')),
         bday: toBday(m('Birthday')), note: m('Note') == null ? '' : String(m('Note')).trim(),
-        prow: (() => { const v = parseInt(String(m('Row') == null ? '' : m('Row')), 10); return v >= 1 && v <= 4 ? v : null; })(),
+        prow: (() => { const v = parseInt(String(m('Row') == null ? '' : m('Row')), 10); return v >= 1 && v <= 5 ? v : null; })(),
+        ppos: (() => { const v = parseInt(String(m('Pos') == null ? '' : m('Pos')), 10); return v >= 1 && v <= 40 ? v : null; })(),
         initials: m('Initials') == null ? '' : String(m('Initials')).trim(),
         mobile: (() => { let v = m('Mobile'); if (v == null) return ''; v = String(v).trim(); if (/^7\d{9}$/.test(v)) v = '0' + v; return v; })(),
         id: m('ID') == null ? '' : String(m('ID')).trim() });
@@ -859,7 +860,7 @@ const ATT = (() => {
   const oldAbsent = wb => wb.legend.find(l => /didn.?t\s*attend/i.test(l.label));
   const APOL = '\u{1F64F}';
   const oldApol = wb => wb.legend.find(l => /apolog/i.test(l.label) && l.sym !== APOL);
-  function needsUpgrade(wb) { return !wb.typeRow || wb.hasFormulas || !hasSick(wb) || !!oldAbsent(wb) || !!oldApol(wb) || !wb.mcol.Status || !wb.mcol.ID; }
+  function needsUpgrade(wb) { return !wb.typeRow || wb.hasFormulas || !hasSick(wb) || !!oldAbsent(wb) || !!oldApol(wb) || !wb.mcol.Status || !wb.mcol.ID || !wb.mcol.Pos; }
   async function upgrade(wb) {
     let x = stripSpans(wb.sheetXml);
     const hdr = wb.hdr;
@@ -935,7 +936,7 @@ const ATT = (() => {
       setMark(wb, 'A', ap.row, APOL); parse(wb);
     }
     if (!wb.mcol.Status) await addMemberColumns(wb);
-    if (!wb.mcol.ID) addExtraColumns(wb);
+    if (!wb.mcol.ID || !wb.mcol.Pos) addExtraColumns(wb);
   }
 
   // Insert n empty columns at column number `at`, keeping everything else pointing at the same cells
@@ -1013,7 +1014,9 @@ const ATT = (() => {
 
   // Second batch of member columns: preferred stack row, initials, mobile, and a member ID that links event replies
   function addExtraColumns(wb) {
-    const at = wb.firstDateCol, n = EXTRA_COLS.length, hdr = wb.hdr;
+    const add = EXTRA_COLS.filter(c => !wb.mcol[c]);
+    const at = wb.firstDateCol, n = add.length, hdr = wb.hdr;
+    if (!n) return;
     const x0 = wb.sheetXml;
     const styleOf = ref => (x0.match(new RegExp(`<c r="${ref}"[^>]*?\\ss="(\\d+)"`)) || [])[1];
     const sHead = styleOf(wb.mcol.Status + hdr), p0 = wb.people[0];
@@ -1024,16 +1027,16 @@ const ATT = (() => {
     const byRow = new Map(wb.people.map(p => [p.row, p]));
     x = x.replace(ROW_RE, row => {
       const r = +row.match(/^<row r="(\d+)"/)[1];
-      if (r === hdr) EXTRA_COLS.forEach((lab, i) => { row = putCell(row, `<c r="${colName(at + i)}${r}"${sHead ? ` s="${sHead}"` : ''} t="s"><v>${sstIndex(wb, lab)}</v></c>`, colName(at + i)); });
+      if (r === hdr) add.forEach((lab, i) => { row = putCell(row, `<c r="${colName(at + i)}${r}"${sHead ? ` s="${sHead}"` : ''} t="s"><v>${sstIndex(wb, lab)}</v></c>`, colName(at + i)); });
       else if (byRow.has(r)) {
         const p = byRow.get(r), st = sText ? ` s="${sText}"` : '';
-        const vals = { Row: null, Initials: null, Mobile: null, ID: null };   // IDs and initials are given choir-wide afterwards
-        EXTRA_COLS.forEach((lab, i) => { const c = colName(at + i), v = vals[lab];
+        const vals = {};   // IDs and initials are given choir-wide afterwards
+        add.forEach((lab, i) => { const c = colName(at + i), v = vals[lab];
           row = putCell(row, v ? `<c r="${c}${r}"${st} t="s"><v>${sstIndex(wb, v)}</v></c>` : `<c r="${c}${r}"${st}/>`, c); });
       }
       return row;
     });
-    const widths = [5, 8, 13, 8];
+    const W = { Row: 5, Initials: 8, Mobile: 13, ID: 8, Pos: 5 }, widths = add.map(c => W[c]);
     x = x.replace(/<cols>([\s\S]*?)<\/cols>/, (a, inner) => {
       const list = (inner.match(/<col [^>]*\/>/g) || []).concat(widths.map((w, i) => `<col min="${at + i}" max="${at + i}" width="${w}" customWidth="1"/>`));
       list.sort((p, q) => +p.match(/min="(\d+)"/)[1] - +q.match(/min="(\d+)"/)[1]);
@@ -1070,6 +1073,7 @@ const ATT = (() => {
     if (f.note !== undefined) setMark(wb, c.Note, p.row, f.note || null);
     if (c.ID) {
       if (f.prow !== undefined) setMark(wb, c.Row, p.row, f.prow ? String(f.prow) : null);
+      if (f.ppos !== undefined && c.Pos) setMark(wb, c.Pos, p.row, f.ppos ? String(f.ppos) : null);
       if (f.initials !== undefined) setMark(wb, c.Initials, p.row, f.initials || null);
       if (f.mobile !== undefined) setMark(wb, c.Mobile, p.row, f.mobile || null);
       if (f.id !== undefined) setMark(wb, c.ID, p.row, f.id || null);
@@ -2451,46 +2455,66 @@ function planShow(){
     PL.rows=Math.min(5, Math.max(4, most)); planRender(true);
   });
 }
+// lay a row of one section out over w places: singers with a preferred place keep it, the rest fill the gaps
+function planRowLayout(list, w){
+  const out=Array(w).fill(null), later=[];
+  list.slice().sort((a,b)=>(a.pos||99)-(b.pos||99) || (a.p.last+a.p.first).localeCompare(b.p.last+b.p.first)).forEach(x=>{
+    if (x.pos && x.pos<=w && !out[x.pos-1]) out[x.pos-1]=x; else later.push(x); });
+  later.forEach(x=>{ const i=out.indexOf(null); if (i>=0) out[i]=x; });
+  return out;
+}
 function planRender(centre){
   const today=todaySerial(), myCode=ATT.sectionCode(L.wb.title||L.label), R=PL.rows;
-  const mine=L.wb.people.filter(p=>ATT.isMember(p, today)).map(p=>({p, row:PL.pending.has(personKey(p))?PL.pending.get(personKey(p)):(p.prow||null)}));
+  const cur = p => { const k=personKey(p); return PL.pending.has(k) ? PL.pending.get(k) : {row:p.prow||null, pos:p.ppos||null}; };
+  const mine=L.wb.people.filter(p=>ATT.isMember(p, today)).map(p=>({p, ...cur(p)}));
   const secs=SEC_ORDER.map(code=>{
     if (code===myCode) return {code, own:true, list:mine};
     const o=(PL.others||[]).find(x=>x.code===code); if (!o) return null;
-    return {code, own:false, list:o.wb.people.filter(p=>ATT.isMember(p, today)).map(p=>({p, row:p.prow||null}))};
+    return {code, own:false, list:o.wb.people.filter(p=>ATT.isMember(p, today)).map(p=>({p, row:p.prow||null, pos:p.ppos||null}))};
   }).filter(Boolean);
   $('planRows').innerHTML=[3,4,5].map(n=>`<button class="btn rb2${n===R?' on':''}" data-n="${n}">${n}</button>`).join('');
   $('planRows').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const n=+b.dataset.n;
     if (mine.some(x=>x.row>n)){ $('planHint').textContent=`Some of your singers prefer row ${n+1} or further back — move them forward first.`; return; }
     PL.rows=n; planRender(); });
   const label = x => x.p.initials || ATT.autoInitials(x.p);
+  const grid={};   // your own section as laid out on screen: row -> places
   const blocks=secs.map(s=>{
-    const byRow=r=>s.list.filter(x=>x.row===r).sort((a,b)=>(a.p.last+a.p.first).localeCompare(b.p.last+b.p.first));
+    const inRow=r=>s.list.filter(x=>x.row===r);
     const noPref=s.list.filter(x=>!x.row||x.row>R).length;
-    // wide enough for the whole section spread over the rows, plus a spare place in each row for your own
-    const w=Math.max(Math.ceil(s.list.length/R), ...Array.from({length:R},(_,i)=>byRow(i+1).length)) + (s.own?1:0);
-    const rowsHTML=Array.from({length:R},(_,k)=>{ const r=R-k, here=byRow(r);
-      return `<div class="pl-row">`+Array.from({length:w},(_,i)=>{ const x=here[i];
-        if (!s.own) return x?`<div class="pl-c grey" title="${E(SEC_NAME[s.code])}"></div>`:`<div class="pl-c blank"></div>`;
-        return x?`<div class="pl-c sec-${s.code}${label(x).length>2?' long':''}${PL.sel===personKey(x.p)?' sel':''}" data-k="${E(personKey(x.p))}" data-r="${r}" title="${E(x.p.first+' '+x.p.last)}">${E(label(x))}</div>`
-               :`<div class="pl-c blank" data-r="${r}"></div>`; }).join('')+`</div>`; }).join('');
+    // wide enough for the whole section spread over the rows and for every preferred place, plus a spare place for your own
+    const w=Math.max(Math.ceil(s.list.length/R), ...Array.from({length:R},(_,i)=>Math.max(inRow(i+1).length, ...inRow(i+1).map(x=>x.pos||0)))) + (s.own?1:0);
+    const rowsHTML=Array.from({length:R},(_,k)=>{ const r=R-k, lay=planRowLayout(inRow(r), w); if (s.own) grid[r]=lay;
+      return `<div class="pl-row">`+lay.map((x,i)=>{
+        if (!s.own) return x?`<div class="pl-c grey"></div>`:`<div class="pl-c blank"></div>`;
+        return x?`<div class="pl-c sec-${s.code}${label(x).length>2?' long':''}${PL.sel===personKey(x.p)?' sel':''}" data-k="${E(personKey(x.p))}" data-r="${r}" data-i="${i}" title="${E(x.p.first+' '+x.p.last)}">${E(label(x))}</div>`
+               :`<div class="pl-c blank" data-r="${r}" data-i="${i}"></div>`; }).join('')+`</div>`; }).join('');
     return `<div class="pl-blk ${s.own?'mine':'other'}${s.own&&PL.sel?' armed':''}"><div class="pl-mk">${SEC_MARK[s.code]} · ${s.list.length}${noPref&&!s.own?` (${noPref} any)`:''}</div>${rowsHTML}</div>`;
   });
   const lab=`<div class="pl-rl"><span style="height:16px"></span>${Array.from({length:R},(_,k)=>`<span>${R-k}</span>`).join('')}</div>`;
   $('planBox').innerHTML=`<div class="pl-blocks">${lab}${blocks.join('')}</div>`;
-  $('planAud').textContent='Row 1 = front \u00b7 Audience';
+  $('planAud').textContent='Row 1 = front · Audience';
   const free=mine.filter(x=>!x.row||x.row>R);
   $('planTray').innerHTML=`<div class="sub" style="margin-bottom:4px">No preference (${free.length})</div><div class="pl-tray${PL.sel?' armed':''}" id="planFree">`+
     free.map(x=>`<div class="pl-c sec-${myCode}${label(x).length>2?' long':''}${PL.sel===personKey(x.p)?' sel':''}" data-k="${E(personKey(x.p))}" data-r="0" title="${E(x.p.first+' '+x.p.last)}">${E(label(x))}</div>`).join('')+`</div>`;
-  const pick=k=>{ PL.sel = PL.sel===k ? null : k; const x=mine.find(m=>personKey(m.p)===k);
-    $('planHint').textContent = PL.sel ? `${x.p.first} ${x.p.last}: tap a place in another row, or No preference` : ''; planRender(); };
-  const put=r=>{ if (!PL.sel) return; const x=mine.find(m=>personKey(m.p)===PL.sel); const nr=r||null;
-    PL.sel=null; if ((x.row||null)!==nr){ PL.pending.set(personKey(x.p), nr); planQueue(); $('planHint').textContent=`${x.p.first} ${x.p.last} → ${nr?ROW_LABEL[nr-1]:'No preference'}`; }
-    planRender(); };
+  const byKey=k=>mine.find(m=>personKey(m.p)===k);
+  const where=k=>{ for (const r in grid){ const i=grid[r].findIndex(x=>x&&personKey(x.p)===k); if (i>=0) return {row:+r, pos:i+1}; } return {row:null, pos:null}; };
+  const set=(k, v)=>{ const x=byKey(k), was={row:x.row||null, pos:x.pos||null}; if (was.row!==v.row || was.pos!==v.pos){ PL.pending.set(k, v); return true; } return false; };
+  // fix everyone in a row where they appear now, so filling a gap never shuffles the others later
+  const pinRow=r=>{ if (!r || !grid[r]) return; grid[r].forEach((x,i)=>{ if (x) set(personKey(x.p), {row:r, pos:i+1}); }); };
+  const pick=k=>{ PL.sel = PL.sel===k ? null : k; const x=byKey(k);
+    $('planHint').textContent = PL.sel ? `${x.p.first} ${x.p.last}: tap an empty place, another of your singers to swap, or No preference` : ''; planRender(); };
+  const done=(k,msg)=>{ PL.sel=null; planQueue(); $('planHint').textContent=msg; planRender(); };
   document.querySelectorAll('#planBox .pl-blk.mine .pl-c, #planTray .pl-c').forEach(el=>el.onclick=e=>{ e.stopPropagation();
-    if (el.dataset.k && (!PL.sel || PL.sel===el.dataset.k)) return pick(el.dataset.k);
-    put(+el.dataset.r); });
-  $('planFree').onclick=()=>put(0);
+    const k=el.dataset.k, r=+el.dataset.r, i=+el.dataset.i;
+    if (!PL.sel || (k && PL.sel===k) || (k && r===0)) return k ? pick(k) : null;
+    const me=PL.sel, from=where(me), x=byKey(me);
+    if (!r){ set(me, {row:null, pos:null}); pinRow(from.row); return done(me, `${x.p.first} ${x.p.last} → No preference`); }
+    if (k){ const y=byKey(k), to=where(k); set(me, to); set(k, from.row?from:{row:null,pos:null}); pinRow(from.row); pinRow(to.row);
+      return done(me, `${x.p.first} ${x.p.last} and ${y.p.first} ${y.p.last} swapped places`); }
+    pinRow(r); pinRow(from.row); set(me, {row:r, pos:i+1});
+    done(me, `${x.p.first} ${x.p.last} → ${ROW_LABEL[r-1]}, place ${i+1}`);
+  });
+  $('planFree').onclick=()=>{ if (!PL.sel) return; const me=PL.sel, from=where(me), x=byKey(me); set(me, {row:null, pos:null}); pinRow(from.row); done(me, `${x.p.first} ${x.p.last} → No preference`); };
   if (centre){ const box=$('planBox'), m=box.querySelector('.pl-blk.mine'); if (m) box.scrollLeft=Math.max(0, m.offsetLeft-(box.clientWidth-m.offsetWidth)/2); }
 }
 function planQueue(){ setStatus('busy','Saving preferred rows…'); clearTimeout(PL.timer); PL.timer=setTimeout(planSave, 900); }
@@ -2503,7 +2527,7 @@ async function planSave(){
     for (let a=0; a<3 && !done; a++){
       await leadLoad();
       const batch=new Map(PL.pending);
-      for (const [k,row] of batch){ const p=L.wb.people.find(q=>personKey(q)===k); if (p) ATT.setMember(L.wb, p, {prow:row}); }
+      for (const [k,v] of batch){ const p=L.wb.people.find(q=>personKey(q)===k); if (p) ATT.setMember(L.wb, p, {prow:v.row, ppos:v.pos}); }
       try{
         const res=await dbx(L.auth,'upload','files/upload',{path:L.path, mode:{'.tag':'update', update:L.rev}, autorename:false, mute:true, strict_conflict:true}, await ATT.save(L.wb));
         L.rev=res.rev; for (const [k,v] of batch) if (PL.pending.get(k)===v) PL.pending.delete(k); done=true;
@@ -2789,7 +2813,7 @@ function evRender(){
   if (!ev) return;
   const days=ev.date-today;
   $('evHead').innerHTML=`<div class="sc-h"><b>${E(ev.name)}</b><span class="sub">${days>1?`in ${days} days`:days===1?'tomorrow':days===0?'today':`${-days} days ago`}</span></div>
-    <div class="sub">${E(dayName(ev.date)+' '+dmy(ev.date))} · ${E(ev.type)}${ev.venue?' · '+E(ev.venue):''}${ev.arrival?' · arrive '+E(ev.arrival):''}${ev.finish?' · finish about '+E(ev.finish):''}${ev.replyBy?' · reply by '+E(dmy(ev.replyBy)):''}</div>${ev.uniform?`<div class="sub" style="margin-top:4px">Uniform: <b>${E(ev.uniform)}</b></div>`:''}${ev.notes?`<div class="sub" style="margin-top:4px">${E(ev.notes)}</div>`:''}`;
+    <div class="sub">${E(dayName(ev.date)+' '+dmy(ev.date))} · ${E(ev.type)}${ev.venue?' · '+E(ev.venue):''}${ev.arrival?' · arrive '+E(ev.arrival):''}${ev.finish?' · finish about '+E(ev.finish):''}${ev.replyBy?' · reply by '+E(dmy(ev.replyBy)):''}</div>${ev.uniform?`<div class="sub" style="margin-top:4px">Uniform and accessories: <b>${E(uniText(ev.uniform))}</b></div>`:''}${ev.notes?`<div class="sub" style="margin-top:4px">${E(ev.notes)}</div>`:''}`;
   // summary by section
   const ms=evMembers(ev), past=ev.date<=today;
   const cols=['Can','Maybe',"Can't",'No reply'].concat(past?['Attended']:[]);
@@ -2866,14 +2890,16 @@ function replyLinks(ev){
   const opt=(label, word)=>`${label}: ${waLink(em, `${evTitle(ev)}: ${word}`)}`;
   return `✅ ${opt('Can attend','CAN attend')}\n❓ ${opt('Maybe','MAYBE')}\n❌ ${opt("Can't attend","CAN'T attend")}`;
 }
+const uniList = s => String(s||'').split(';').map(x=>x.trim()).filter(Boolean);
+const uniText = s => uniList(s).join(', ');
 function reminderText(ev, p){
   const links=replyLinks(ev);
-  return `Hi ${p.first||''}, can you make ${evTitle(ev)}${ev.venue?' at '+ev.venue:''}${ev.arrival?', arriving '+ev.arrival:''}${ev.finish?' and finishing about '+ev.finish:''}?\n${ev.uniform?'Uniform: '+ev.uniform+'\n':''}`
+  return `Hi ${p.first||''}, can you make ${evTitle(ev)}${ev.venue?' at '+ev.venue:''}${ev.arrival?', arriving '+ev.arrival:''}${ev.finish?' and finishing about '+ev.finish:''}?\n${ev.uniform?'Uniform and accessories: '+uniText(ev.uniform)+'\n':''}${ev.notes?ev.notes+'\n':''}`
     + (links ? `Please tap one${ev.replyBy?' by '+dmy(ev.replyBy):''}:\n${links}\n` : `Please reply Can, Can't or Maybe${ev.replyBy?' by '+dmy(ev.replyBy):''}.\n`) + `Thanks!\n\nRegards,\nEvents Manager`;
 }
 function communityText(ev){
   const em=adminSettings.emMobile;
-  return `🎶 ${evTitle(ev)}\n${ev.venue?'📍 '+ev.venue+'\n':''}${ev.arrival?'🕒 Please arrive by '+ev.arrival+'\n':''}${ev.finish?'🏁 Estimated finish '+ev.finish+'\n':''}${ev.uniform?'👔 Uniform: '+ev.uniform+'\n':''}${ev.notes?ev.notes+'\n':''}\nCan you sing? Please tap one${ev.replyBy?' by '+dmy(ev.replyBy):''}:\n`
+  return `🎶 ${evTitle(ev)}\n${ev.venue?'📍 '+ev.venue+'\n':''}${ev.arrival?'🕒 Please arrive by '+ev.arrival+'\n':''}${ev.finish?'🏁 Estimated finish '+ev.finish+'\n':''}${ev.uniform?'👔 Uniform and accessories: '+uniText(ev.uniform)+'\n':''}${ev.notes?'📝 '+ev.notes+'\n':''}\nCan you sing? Please tap one${ev.replyBy?' by '+dmy(ev.replyBy):''}:\n`
     + replyLinks(ev) + `\n\nRegards,\nEvents Manager`;
 }
 
@@ -2915,7 +2941,7 @@ function autoLayout(ev, att){
       }
       mine[r].push(x);
     }
-    mine.forEach((m,i)=>{ m.sort((a,b)=>a.m.p.last.localeCompare(b.m.p.last)); rows[i].push(...m.map(cellOf)); });
+    mine.forEach((m,i)=>{ m.sort((a,b)=>((a.m.p.prow===i+1?a.m.p.ppos:0)||99)-((b.m.p.prow===i+1?b.m.p.ppos:0)||99) || a.m.p.last.localeCompare(b.m.p.last)); rows[i].push(...m.map(cellOf)); });   // preferred places first, in order
   }
   return rows;
 }
@@ -3048,7 +3074,7 @@ function stackCloseGaps(){
 function printStack(){
   const ev=evSelected(); if (!ev) return;
   const layout=currentLayout(ev, evMembers(ev));
-  $('printArea').innerHTML=`<h1>${E(ev.name)}</h1><p>${E(dayName(ev.date)+' '+dmy(ev.date))}${ev.venue?' · '+E(ev.venue):''}${ev.arrival?' · arrive '+E(ev.arrival):''}${ev.finish?' · finish about '+E(ev.finish):''}${ev.uniform?' · uniform: '+E(ev.uniform):''}</p>`
+  $('printArea').innerHTML=`<h1>${E(ev.name)}</h1><p>${E(dayName(ev.date)+' '+dmy(ev.date))}${ev.venue?' · '+E(ev.venue):''}${ev.arrival?' · arrive '+E(ev.arrival):''}${ev.finish?' · finish about '+E(ev.finish):''}${ev.uniform?' · '+E(uniText(ev.uniform)):''}</p>`
     + stackHTML(ev, layout, {print:true}) + `<p class="pfoot">${EVS.maybes?'Faded = Maybe. ':''}Printed ${E(dmy(nowSerial()))}</p>`;
   const pst=$('printArea').querySelector('.stk2');
   if (pst){ const most=Math.max(...[...pst.querySelectorAll('.st-seats')].map(r=>r.children.length+(r.classList.contains('half')?1:0)));
@@ -3072,7 +3098,10 @@ function evForm(ev){
       <label style="grid-column:1/-1">Venue<input type="text" id="efVenue" maxlength="80" value="${E(ev?ev.venue:'')}"></label>
       <label>Arrival time<input type="time" id="efArr" value="${E(ev?ev.arrival:'')}"></label>
       <label>Estimated finish<input type="time" id="efEnd" value="${E(ev?ev.finish||'':'')}"></label>
-      <label>Uniform<select id="efUni"><option value="">Not set</option>${[...new Set([...(adminSettings.uniforms||[]), ...(ev&&ev.uniform?[ev.uniform]:[])])].map(u=>`<option${ev&&ev.uniform===u?' selected':''}>${E(u)}</option>`).join('')}</select>${(adminSettings.uniforms||[]).length?'':'<small class="sub">The organiser sets the choices</small>'}</label>
+      <div style="grid-column:1/-1"><div style="font-size:13px;color:var(--muted);margin-bottom:4px">Uniform and accessories</div>${(()=>{ const had=uniList(ev&&ev.uniform);
+        const opts=[...new Set([...(adminSettings.uniforms||[]), ...had])];
+        return opts.length ? `<div id="efUni" style="display:flex;flex-wrap:wrap;gap:4px 14px">${opts.map(u=>`<label style="display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink)"><input type="checkbox" value="${E(u)}"${had.includes(u)?' checked':''}> ${E(u)}</label>`).join('')}</div>`
+          : '<div id="efUni" class="sub">None set up yet \u2014 the organiser adds the choices.</div>'; })()}</div>
       <label>Reply by<input type="date" id="efReply" value="${iso(ev&&ev.replyBy)}"></label>
       <label id="efRowsL">Stack rows<select id="efRows">${[2,3,4,5].map(n=>`<option value="${n}"${(ev?ev.rows:4)===n?' selected':''}>${n}</option>`).join('')}</select></label>
       <label style="grid-column:1/-1">Notes (optional)<input type="text" id="efNotes" maxlength="120" value="${E(ev?ev.notes:'')}" placeholder="Black folders, red ties"></label>
@@ -3089,7 +3118,7 @@ async function evSaveForm(ev){
   const name=$('efName').value.trim(), date=$('efDate').value?ATT.isoToSerial($('efDate').value):null;
   if (!name){ $('efErr').textContent='Give the event a name.'; return; }
   if (!date){ $('efErr').textContent='Pick the date.'; return; }
-  const fields={name, venue:$('efVenue').value.trim(), arrival:$('efArr').value, replyBy:$('efReply').value?ATT.isoToSerial($('efReply').value):null, rows:+$('efRows').value||4, notes:$('efNotes').value.trim(), finish:$('efEnd').value, uniform:$('efUni').value};
+  const fields={name, venue:$('efVenue').value.trim(), arrival:$('efArr').value, replyBy:$('efReply').value?ATT.isoToSerial($('efReply').value):null, rows:+$('efRows').value||4, notes:$('efNotes').value.trim(), finish:$('efEnd').value, uniform:[...$('efUni').querySelectorAll('input:checked')].map(c=>c.value).join('; ')};
   if (fields.arrival && fields.finish && fields.finish<=fields.arrival){ $('efErr').textContent='The estimated finish should be after the arrival time.'; return; }
   if (fields.replyBy && fields.replyBy>date){ $('efErr').textContent='The reply-by date should be on or before the event.'; return; }
   $('efSave').disabled=true; $('efErr').textContent='';
