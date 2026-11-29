@@ -155,7 +155,8 @@ input[type=text]{font:500 16px Inter,sans-serif;padding:8px 10px;border:1px soli
 .sc-singers tr.nudge td:first-child{color:var(--no);font-weight:500}
 .sq{display:inline-block;width:14px;height:14px;border-radius:4px;margin-left:3px;vertical-align:-2px}
 body.viewonly #vAdmin>.card:not(#aStats),body.viewonly .foot{display:none!important}
-body.mdmode #vAdmin>.card:not(#aMembers),body.mdmode .foot{display:none!important} body.mdmode #aMembers{margin-top:0!important}
+body.mdmode #vAdmin>.card:not(#aMembers):not(#aComing),body.mdmode .foot{display:none!important}
+#aComing{display:none} body.mdmode #aComing.on{display:block} body.mdmode #aMembers{margin-top:0!important}
 .dev-role{border-top:1px solid var(--line);padding:8px 0} .dev-role:first-child{border-top:0}
 .dev-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14.5px}
 .dev-it{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);padding:3px 0 3px 10px}
@@ -241,6 +242,16 @@ body.mdmode #vAdmin>.card:not(#aMembers),body.mdmode .foot{display:none!importan
 .st-c.moved::after{content:'';position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#d85a30}
 .st-c.fresh::before{content:'new';position:absolute;bottom:1px;left:0;right:0;font-size:8px;font-weight:700;text-transform:uppercase;color:var(--no);text-align:center}
 .st-counts{text-align:center;font-size:11.5px;color:var(--muted);margin-top:2px}
+.pl-blocks{display:flex;gap:10px;min-width:max-content;margin:0 auto;padding:2px}
+.pl-blk{display:flex;flex-direction:column;gap:4px} .pl-blk.other{opacity:.55}
+.pl-mk{text-align:center;font-size:11.5px;font-weight:700;color:var(--muted);height:16px;white-space:nowrap}
+.pl-row{display:flex;gap:3px;height:34px} .pl-rl{width:20px;flex:none;display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)} .pl-rl span{height:34px;display:flex;align-items:center}
+.pl-c.long{font-size:10px;letter-spacing:-.3px} .pl-c{width:32px;height:34px;flex:none;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;cursor:pointer;user-select:none;-webkit-user-select:none}
+.pl-c.blank{border:1.5px dashed var(--line);background:transparent} .pl-c.grey{background:var(--line);color:var(--muted);cursor:default}
+.pl-blk.other .pl-c.blank{border-color:transparent;cursor:default}
+.pl-c.sel{outline:2.5px solid var(--ink);outline-offset:1px} .pl-blk.mine.armed .pl-c.blank{border-color:var(--ink)}
+.pl-tray{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px;border:1.5px dashed var(--line);border-radius:8px;min-height:44px;cursor:pointer}
+.pl-tray.armed{border-color:var(--ink)}
 .rb2{min-width:36px;padding:5px 8px} .rb2.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .cu-it{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
 .cu-ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px}
@@ -374,6 +385,7 @@ body.viewonly #aStats{margin-top:0!important}
       </div>
       <div id="devMsg" style="margin-top:8px;font-size:14px"></div>
     </div>
+    <div class="card" id="aComing" style="margin-bottom:12px"><div id="mdComing"></div></div>
     <div class="card hidden" id="aMembers" style="margin-top:12px">
       <h2 id="memTitle">9. Members</h2>
       <p class="sub" style="margin-bottom:10px">Changing a status never deletes attendance — past marks stay in the sheet. Tap a singer to edit.</p>
@@ -398,13 +410,15 @@ body.viewonly #aStats{margin-top:0!important}
     <div class="card hidden" id="aSettings" style="margin-top:12px">
       <h2>10. Admin controls</h2>
       <p class="sub" style="margin-bottom:6px">Only on your organiser page — no other link sees these.</p>
-      <label class="set-row"><input type="checkbox" id="setNudge"> Show birthdays and pin awards on the committee page <span class="sub">(you always see them here)</span></label>
+      <label class="set-row"><input type="checkbox" id="setNudge"> Show birthdays and pin awards on the committee and Member Database pages <span class="sub">(you always see them here)</span></label>
       <label class="set-row"><input type="checkbox" id="setSab"> Count sabbaticals towards years of membership</label>
       <label class="set-row">Show birthdays and pins coming up in the next <input type="number" id="setLook" min="7" max="365" step="1" style="width:5em"> days</label>
+      <label style="display:block;margin-top:10px;font-size:14px">Uniform choices for concerts and events <span class="sub">(one per line)</span>
+        <textarea id="setUni" rows="4" style="width:100%;margin-top:4px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)" placeholder="Black suit, red tie&#10;Choir polo shirt&#10;Smart casual"></textarea></label>
       <div class="row" style="margin-top:10px"><button class="btn primary" id="setSave">Save settings</button></div>
       <div id="setMsg" style="margin-top:8px;font-size:14px"></div>
       <h3 class="viz-h" style="margin-top:18px">Member IDs</h3>
-      <p class="sub" style="margin:0 0 8px">Each singer has a choir-wide ID (M001, M002 …) linking them to their event replies and stack places. New members get the next number automatically, and an ID can be changed in a member’s edit form. This renumbers everyone in order of joining.</p>
+      <p class="sub" style="margin:0 0 8px">Each singer has a choir-wide ID (M001, M002 …) linking them to their event replies and stack places. New members get the next number automatically. This renumbers everyone in order of joining:</p>
       <div class="row"><button class="btn" id="idRenumber">Number members by joining date</button></div>
       <p class="sub" style="margin:12px 0 6px">Or change one member’s ID. Their event replies and stack places move with it.</p>
       <div class="row" style="gap:6px;flex-wrap:wrap"><select id="idWho" aria-label="Member" style="flex:2;min-width:0"></select><input type="text" id="idNew" class="phr" maxlength="8" placeholder="M042" style="flex:1;min-width:5em;text-transform:uppercase"><button class="btn" id="idChange">Change ID</button></div>
@@ -498,6 +512,15 @@ body.viewonly #aStats{margin-top:0!important}
         <button class="btn" id="gridNext" aria-label="Next 5 dates">Later ▶</button>
       </div>
       <div id="gridBody"></div>
+    </details>
+    <details class="card hidden" id="planCard" style="margin-top:12px">
+      <summary><b>Stack plan — preferred rows</b></summary>
+      <p class="sub" style="margin:8px 0">Where your singers would like to stand. Tap a singer, then tap a place in another row (or “No preference”). The Events Manager starts each concert stack from this and has the final say with the MD. Other sections are shown greyed out.</p>
+      <div class="set-row">Rows <span id="planRows" class="row" style="gap:4px"></span></div>
+      <div id="planBox" class="stackwrap"></div>
+      <div class="stk-aud" id="planAud" style="text-align:center;margin-top:6px"></div>
+      <div id="planTray" style="margin-top:10px"></div>
+      <p class="sub" id="planHint" style="margin:8px 0 0;min-height:1.2em"></p>
     </details>
   </div>
   <p class="sub noprint" id="devCode" style="text-align:center;margin:18px 0 0;font-size:12px"></p>
@@ -1335,7 +1358,7 @@ function kindOf(l){
 }
 const isEmoji = s => /\p{Extended_Pictographic}/u.test(s);
 function render(){
-  const wb=L.wb; $('date').value=L.date;
+  const wb=L.wb; $('date').value=L.date; planShow();
   const col=currentCol(), info=$('colinfo');
   if (col){
     info.innerHTML=`<b>${fmt(L.date)}</b>`+` <span class="badge${col.type==='Rehearsal'?' reh':''}">${E(col.type)}</span>`+` <span style="color:var(--muted)">· column ${col.col}</span>`;
@@ -1733,7 +1756,7 @@ function statusLabel(p){
 const statusClass = p => p.status==='Deceased'?'mem':(p.status==='Resigned'||p.status==='Moved')?'res':p.status==='Sabbatical'?'sab':'act';
 async function loadSettings(auth){
   try{ const b=await dbx(auth,'download','files/download',{path:'/settings.json'}); const j=JSON.parse(new TextDecoder().decode(b));
-       adminSettings={countSabbatical: j.countSabbatical!==false, lookahead: Math.min(365, Math.max(7, +j.lookahead||60)), emMobile: j.emMobile||'', committeeNudges: j.committeeNudges!==false}; }
+       adminSettings={countSabbatical: j.countSabbatical!==false, lookahead: Math.min(365, Math.max(7, +j.lookahead||60)), emMobile: j.emMobile||'', committeeNudges: j.committeeNudges!==false, uniforms: Array.isArray(j.uniforms)?j.uniforms.map(String).filter(Boolean):[]}; }
   catch(e){ if (e.auth||e.net) throw e; }   // no settings file yet: keep the defaults
 }
 
@@ -2170,13 +2193,16 @@ async function addMemberSubmit(){
 }
 function renderSettings(){
   $('aSettings').classList.toggle('hidden', !adminSheets.length);
-  $('setSab').checked=adminSettings.countSabbatical; $('setLook').value=adminSettings.lookahead; $('setNudge').checked=adminSettings.committeeNudges!==false; idSelectRender();
+  $('setSab').checked=adminSettings.countSabbatical; $('setLook').value=adminSettings.lookahead; $('setNudge').checked=adminSettings.committeeNudges!==false; $('setUni').value=(adminSettings.uniforms||[]).join('\n'); idSelectRender();
 }
 async function saveSettings(){
   const look=Math.round(+$('setLook').value);
   if (!(look>=7 && look<=365)){ $('setMsg').innerHTML='<span class="warn">Choose between 7 and 365 days.</span>'; return; }
-  const next=Object.assign({}, adminSettings, {countSabbatical:$('setSab').checked, lookahead:look, committeeNudges:$('setNudge').checked});
+  const next=Object.assign({}, adminSettings, {countSabbatical:$('setSab').checked, lookahead:look, committeeNudges:$('setNudge').checked,
+    uniforms:[...new Set($('setUni').value.split('\n').map(x=>x.trim()).filter(Boolean))].slice(0,20)});
   try{
+    // keep anything the Events Manager saved meanwhile (his WhatsApp number)
+    try{ const cur=JSON.parse(new TextDecoder().decode(await dbx(adminAuth(),'download','files/download',{path:'/settings.json'}))); if (cur.emMobile!==undefined) next.emMobile=cur.emMobile; }catch(e){ if (e.auth||e.net) throw e; }
     await dbx(adminAuth(),'upload','files/upload',{path:'/settings.json', mode:'overwrite', mute:true}, new TextEncoder().encode(JSON.stringify(next)));
     adminSettings=next; renderStats(); $('setMsg').innerHTML='<span class="ok">\u2713 Saved \u2014 the committee page uses these too.</span>';
   }catch(e){ $('setMsg').innerHTML='<span class="warn">'+(e.net?'No connection \u2014 not saved.':'Couldn\u2019t save \u2014 please try again.')+'</span>'; }
@@ -2396,8 +2422,99 @@ async function mdStart(p){
   document.title='Member database'; $('h1').textContent='Member database';
   $('sub').textContent='Add and update choir members. Changes save straight to the voice sheets.';
   $('memTitle').textContent='Members';
+  try{ await loadSettings(MD_AUTH); }catch(e){}
+  if (adminSettings.committeeNudges!==false){ const html=comingUpHTML(); $('mdComing').innerHTML=html||'<p class="sub">Nothing in the next '+adminSettings.lookahead+' days.</p>'; $('aComing').classList.add('on'); }
   show('vAdmin'); renderMembers();
   if (p.get('x')) logThisDevice(p, 'members', 'Member Database Admin');
+}
+
+// ---------- lead page: preferred-row plan for their own section ----------
+const SEC_MARK={TT:'TT', ST:'ST', BR:'BR', BS:'BA'};
+const PL={others:null, rows:4, sel:null, pending:new Map(), timer:null, saving:false, wired:false};
+async function planLoadOthers(){
+  let r=await dbx(L.auth,'rpc','files/list_folder',{path:'', recursive:true}), entries=r.entries;
+  while (r.has_more){ r=await dbx(L.auth,'rpc','files/list_folder/continue',{cursor:r.cursor}); entries=entries.concat(r.entries); }
+  const files=entries.filter(e=>e['.tag']==='file' && /\.xlsx$/i.test(e.name) && !/^\/backups\//i.test(e.path_display||'') && (e.path_display||'').toLowerCase()!=='/events.xlsx' && (e.path_display||'').toLowerCase()!==(L.path||'').toLowerCase());
+  const out=[];
+  for (const f of files){ try{ const wb=await ATT.load(JSZip, await dbx(L.auth,'download','files/download',{path:f.id})); out.push({code:ATT.sectionCode(wb.title||f.name), wb}); }catch(e){} }
+  return out;
+}
+function planShow(){
+  const ok=!!(L.wb && L.wb.mcol.ID);
+  $('planCard').classList.toggle('hidden', !ok);
+  if (!ok || PL.wired) return; PL.wired=true;
+  $('planCard').addEventListener('toggle', async()=>{
+    if (!$('planCard').open || PL.others) return;
+    $('planBox').innerHTML='<p class="sub">Loading the other sections…</p>';
+    try{ PL.others=await planLoadOthers(); }catch(e){ PL.others=[]; }
+    const most=Math.max(0, ...[L.wb, ...PL.others.map(o=>o.wb)].flatMap(wb=>wb.people.map(p=>p.prow||0)));
+    PL.rows=Math.min(5, Math.max(4, most)); planRender(true);
+  });
+}
+function planRender(centre){
+  const today=todaySerial(), myCode=ATT.sectionCode(L.wb.title||L.label), R=PL.rows;
+  const mine=L.wb.people.filter(p=>ATT.isMember(p, today)).map(p=>({p, row:PL.pending.has(personKey(p))?PL.pending.get(personKey(p)):(p.prow||null)}));
+  const secs=SEC_ORDER.map(code=>{
+    if (code===myCode) return {code, own:true, list:mine};
+    const o=(PL.others||[]).find(x=>x.code===code); if (!o) return null;
+    return {code, own:false, list:o.wb.people.filter(p=>ATT.isMember(p, today)).map(p=>({p, row:p.prow||null}))};
+  }).filter(Boolean);
+  $('planRows').innerHTML=[3,4,5].map(n=>`<button class="btn rb2${n===R?' on':''}" data-n="${n}">${n}</button>`).join('');
+  $('planRows').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const n=+b.dataset.n;
+    if (mine.some(x=>x.row>n)){ $('planHint').textContent=`Some of your singers prefer row ${n+1} or further back — move them forward first.`; return; }
+    PL.rows=n; planRender(); });
+  const label = x => x.p.initials || ATT.autoInitials(x.p);
+  const blocks=secs.map(s=>{
+    const byRow=r=>s.list.filter(x=>x.row===r).sort((a,b)=>(a.p.last+a.p.first).localeCompare(b.p.last+b.p.first));
+    const noPref=s.list.filter(x=>!x.row||x.row>R).length;
+    // wide enough for the whole section spread over the rows, plus a spare place in each row for your own
+    const w=Math.max(Math.ceil(s.list.length/R), ...Array.from({length:R},(_,i)=>byRow(i+1).length)) + (s.own?1:0);
+    const rowsHTML=Array.from({length:R},(_,k)=>{ const r=R-k, here=byRow(r);
+      return `<div class="pl-row">`+Array.from({length:w},(_,i)=>{ const x=here[i];
+        if (!s.own) return x?`<div class="pl-c grey" title="${E(SEC_NAME[s.code])}"></div>`:`<div class="pl-c blank"></div>`;
+        return x?`<div class="pl-c sec-${s.code}${label(x).length>2?' long':''}${PL.sel===personKey(x.p)?' sel':''}" data-k="${E(personKey(x.p))}" data-r="${r}" title="${E(x.p.first+' '+x.p.last)}">${E(label(x))}</div>`
+               :`<div class="pl-c blank" data-r="${r}"></div>`; }).join('')+`</div>`; }).join('');
+    return `<div class="pl-blk ${s.own?'mine':'other'}${s.own&&PL.sel?' armed':''}"><div class="pl-mk">${SEC_MARK[s.code]} · ${s.list.length}${noPref&&!s.own?` (${noPref} any)`:''}</div>${rowsHTML}</div>`;
+  });
+  const lab=`<div class="pl-rl"><span style="height:16px"></span>${Array.from({length:R},(_,k)=>`<span>${R-k}</span>`).join('')}</div>`;
+  $('planBox').innerHTML=`<div class="pl-blocks">${lab}${blocks.join('')}</div>`;
+  $('planAud').textContent='Row 1 = front \u00b7 Audience';
+  const free=mine.filter(x=>!x.row||x.row>R);
+  $('planTray').innerHTML=`<div class="sub" style="margin-bottom:4px">No preference (${free.length})</div><div class="pl-tray${PL.sel?' armed':''}" id="planFree">`+
+    free.map(x=>`<div class="pl-c sec-${myCode}${label(x).length>2?' long':''}${PL.sel===personKey(x.p)?' sel':''}" data-k="${E(personKey(x.p))}" data-r="0" title="${E(x.p.first+' '+x.p.last)}">${E(label(x))}</div>`).join('')+`</div>`;
+  const pick=k=>{ PL.sel = PL.sel===k ? null : k; const x=mine.find(m=>personKey(m.p)===k);
+    $('planHint').textContent = PL.sel ? `${x.p.first} ${x.p.last}: tap a place in another row, or No preference` : ''; planRender(); };
+  const put=r=>{ if (!PL.sel) return; const x=mine.find(m=>personKey(m.p)===PL.sel); const nr=r||null;
+    PL.sel=null; if ((x.row||null)!==nr){ PL.pending.set(personKey(x.p), nr); planQueue(); $('planHint').textContent=`${x.p.first} ${x.p.last} → ${nr?ROW_LABEL[nr-1]:'No preference'}`; }
+    planRender(); };
+  document.querySelectorAll('#planBox .pl-blk.mine .pl-c, #planTray .pl-c').forEach(el=>el.onclick=e=>{ e.stopPropagation();
+    if (el.dataset.k && (!PL.sel || PL.sel===el.dataset.k)) return pick(el.dataset.k);
+    put(+el.dataset.r); });
+  $('planFree').onclick=()=>put(0);
+  if (centre){ const box=$('planBox'), m=box.querySelector('.pl-blk.mine'); if (m) box.scrollLeft=Math.max(0, m.offsetLeft-(box.clientWidth-m.offsetWidth)/2); }
+}
+function planQueue(){ setStatus('busy','Saving preferred rows…'); clearTimeout(PL.timer); PL.timer=setTimeout(planSave, 900); }
+async function planSave(){
+  PL.timer=null;
+  if (PL.saving){ planQueue(); return; } PL.saving=true;
+  try{
+    await flushSaves();
+    let done=false;
+    for (let a=0; a<3 && !done; a++){
+      await leadLoad();
+      const batch=new Map(PL.pending);
+      for (const [k,row] of batch){ const p=L.wb.people.find(q=>personKey(q)===k); if (p) ATT.setMember(L.wb, p, {prow:row}); }
+      try{
+        const res=await dbx(L.auth,'upload','files/upload',{path:L.path, mode:{'.tag':'update', update:L.rev}, autorename:false, mute:true, strict_conflict:true}, await ATT.save(L.wb));
+        L.rev=res.rev; for (const [k,v] of batch) if (PL.pending.get(k)===v) PL.pending.delete(k); done=true;
+      }catch(e){ if (!(e.summary && /conflict/.test(e.summary))) throw e; }
+    }
+    if (!done) throw new Error('busy');
+    setStatus('ok','Preferred rows saved at '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}));
+    render(); if ($('planCard').open) planRender();
+  }catch(e){ setStatus('err', e.net?'No connection — preferred rows not saved yet':'Couldn’t save the preferred rows — they’ll be tried again'); PL.timer=setTimeout(planSave, 8000); }
+  PL.saving=false;
+  if (PL.pending.size && !PL.timer) planQueue();
 }
 
 async function start(){
@@ -2418,7 +2535,7 @@ async function start(){
   if ((h==='admin' || hp.has('admin')) && hp.get('x') && !adminStore.get().refresh){
     $('lockRememberRow').classList.add('hidden');
     const r=await askPassphrase(hp.get('x'), 'Organiser page');
-    adminStore.patch({key:hp.get('k'), refresh:r.token, orgLink:location.href});
+    adminStore.patch({key:hp.get('k'), refresh:r.token, orgLink:location.href.replace(/&lk=[^&]*|&l=[^&]*/g,'')});
   }
   if (h==='admin' || hp.has('admin')){
     if (hp.get('k')) adminStore.patch({key:hp.get('k')});
@@ -2435,7 +2552,7 @@ async function start(){
 // EVENTS WORKBOOK (Events.xlsx): an Events tab and a Responses tab, written whole each save
 // =====================================================================
 const EV_PATH = '/Events.xlsx';
-const EV_COLS = ['ID','Name','Type','Date','Venue','Arrival','Reply by','Rows','Notes'];
+const EV_COLS = ['ID','Name','Type','Date','Venue','Arrival','Reply by','Rows','Notes','Finish','Uniform'];
 const RS_COLS = ['Event ID','Event','Member ID','Section','Last name','First name','Response','Updated','Note','History'];
 const ST_COLS = ['Event ID','Row','Position','Member ID','Section','Name','Moved'];
 const RESPONSES = ['Can','Maybe',"Can't"];
@@ -2462,10 +2579,10 @@ async function buildEventsXlsx(data){
   z.file('xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Events" sheetId="1" r:id="rId1"/><sheet name="Responses" sheetId="2" r:id="rId2"/><sheet name="Stack" sheetId="3" r:id="rId4"/></sheets></workbook>');
   z.file('xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/></Relationships>');
   z.file('xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="190" formatCode="d mmm yyyy"/><numFmt numFmtId="191" formatCode="d mmm yyyy hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="190" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="191" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
-  const evRows=data.events.slice().sort((a,b)=>a.date-b.date).map(e=>[e.id,e.name,e.type,e.date,e.venue,e.arrival,e.replyBy,e.rows,e.notes]);
+  const evRows=data.events.slice().sort((a,b)=>a.date-b.date).map(e=>[e.id,e.name,e.type,e.date,e.venue,e.arrival,e.replyBy,e.rows,e.notes,e.finish||'',e.uniform||'']);
   const rsRows=data.responses.slice().sort((a,b)=>(a.eventId>b.eventId?1:a.eventId<b.eventId?-1:0)||(a.section>b.section?1:a.section<b.section?-1:0)||String(a.last).localeCompare(b.last))
     .map(r=>{ const e=data.events.find(x=>x.id===r.eventId); return [r.eventId, e?e.name:'', r.memberId, r.section, r.last, r.first, r.response, r.updated, r.note, r.history]; });
-  z.file('xl/worksheets/sheet1.xml', sheetXml(EV_COLS, evRows, [16,30,11,13,28,9,13,6,30], [3,6], []));
+  z.file('xl/worksheets/sheet1.xml', sheetXml(EV_COLS, evRows, [16,30,11,13,28,9,13,6,30,9,24], [3,6], []));
   z.file('xl/worksheets/sheet2.xml', sheetXml(RS_COLS, rsRows, [16,26,10,14,16,14,10,18,28,60], [], [7]));
   const stRows=[];
   for (const [eid, rows] of Object.entries(data.stacks||{})) rows.forEach((row,ri)=>row.forEach((c,pi)=>{ if (c) stRows.push([eid, ri+1, pi+1, c.id, c.section||'', c.name||'', c.moved?'Yes':'']); }));
@@ -2505,7 +2622,7 @@ async function readEventsXlsx(buf){
   const num=v=>v==null||v===''?null:(typeof v==='number'?v:(isNaN(+v)?null:+v));
   const str=v=>v==null?'':String(v);
   return {
-    events: table(out.Events, EV_COLS).map(e=>({id:str(e.ID), name:str(e.Name), type:str(e.Type)||'Concert', date:Math.round(num(e.Date)), venue:str(e.Venue), arrival:str(e.Arrival), replyBy:num(e['Reply by'])!=null?Math.round(num(e['Reply by'])):null, rows:Math.min(5,Math.max(2,+e.Rows||4)), notes:str(e.Notes)})).filter(e=>e.id&&e.date),
+    events: table(out.Events, EV_COLS).map(e=>({id:str(e.ID), name:str(e.Name), type:str(e.Type)||'Concert', date:Math.round(num(e.Date)), venue:str(e.Venue), arrival:str(e.Arrival), replyBy:num(e['Reply by'])!=null?Math.round(num(e['Reply by'])):null, rows:Math.min(5,Math.max(2,+e.Rows||4)), notes:str(e.Notes), finish:str(e.Finish), uniform:str(e.Uniform)})).filter(e=>e.id&&e.date),
     stacks: (()=>{ const st={}; for (const x of table(out.Stack, ST_COLS)){ const e=str(x['Event ID']), r=+x.Row-1, pi=+x.Position-1; if (!e||!(r>=0)||!(pi>=0)) continue;
         st[e]=st[e]||[]; while (st[e].length<=r) st[e].push([]); const row=st[e][r]; while (row.length<pi) row.push(null);
         row[pi]={id:str(x['Member ID']), section:str(x.Section), name:str(x.Name), moved:/^y/i.test(str(x.Moved))}; }
@@ -2672,7 +2789,7 @@ function evRender(){
   if (!ev) return;
   const days=ev.date-today;
   $('evHead').innerHTML=`<div class="sc-h"><b>${E(ev.name)}</b><span class="sub">${days>1?`in ${days} days`:days===1?'tomorrow':days===0?'today':`${-days} days ago`}</span></div>
-    <div class="sub">${E(dayName(ev.date)+' '+dmy(ev.date))} · ${E(ev.type)}${ev.venue?' · '+E(ev.venue):''}${ev.arrival?' · arrive '+E(ev.arrival):''}${ev.replyBy?' · reply by '+E(dmy(ev.replyBy)):''}</div>${ev.notes?`<div class="sub" style="margin-top:4px">${E(ev.notes)}</div>`:''}`;
+    <div class="sub">${E(dayName(ev.date)+' '+dmy(ev.date))} · ${E(ev.type)}${ev.venue?' · '+E(ev.venue):''}${ev.arrival?' · arrive '+E(ev.arrival):''}${ev.finish?' · finish about '+E(ev.finish):''}${ev.replyBy?' · reply by '+E(dmy(ev.replyBy)):''}</div>${ev.uniform?`<div class="sub" style="margin-top:4px">Uniform: <b>${E(ev.uniform)}</b></div>`:''}${ev.notes?`<div class="sub" style="margin-top:4px">${E(ev.notes)}</div>`:''}`;
   // summary by section
   const ms=evMembers(ev), past=ev.date<=today;
   const cols=['Can','Maybe',"Can't",'No reply'].concat(past?['Attended']:[]);
@@ -2751,13 +2868,13 @@ function replyLinks(ev){
 }
 function reminderText(ev, p){
   const links=replyLinks(ev);
-  return `Hi ${p.first||''}, can you make ${evTitle(ev)}${ev.venue?' at '+ev.venue:''}${ev.arrival?', arriving '+ev.arrival:''}?\n`
-    + (links ? `Please tap one${ev.replyBy?' by '+dmy(ev.replyBy):''}:\n${links}\n` : `Please reply Can, Can't or Maybe${ev.replyBy?' by '+dmy(ev.replyBy):''}.\n`) + `Thanks!`;
+  return `Hi ${p.first||''}, can you make ${evTitle(ev)}${ev.venue?' at '+ev.venue:''}${ev.arrival?', arriving '+ev.arrival:''}${ev.finish?' and finishing about '+ev.finish:''}?\n${ev.uniform?'Uniform: '+ev.uniform+'\n':''}`
+    + (links ? `Please tap one${ev.replyBy?' by '+dmy(ev.replyBy):''}:\n${links}\n` : `Please reply Can, Can't or Maybe${ev.replyBy?' by '+dmy(ev.replyBy):''}.\n`) + `Thanks!\n\nRegards,\nEvents Manager`;
 }
 function communityText(ev){
   const em=adminSettings.emMobile;
-  return `🎶 ${evTitle(ev)}\n${ev.venue?'📍 '+ev.venue+'\n':''}${ev.arrival?'🕒 Please arrive by '+ev.arrival+'\n':''}${ev.notes?ev.notes+'\n':''}\nCan you sing? Please tap one${ev.replyBy?' by '+dmy(ev.replyBy):''}:\n`
-    + replyLinks(ev);
+  return `🎶 ${evTitle(ev)}\n${ev.venue?'📍 '+ev.venue+'\n':''}${ev.arrival?'🕒 Please arrive by '+ev.arrival+'\n':''}${ev.finish?'🏁 Estimated finish '+ev.finish+'\n':''}${ev.uniform?'👔 Uniform: '+ev.uniform+'\n':''}${ev.notes?ev.notes+'\n':''}\nCan you sing? Please tap one${ev.replyBy?' by '+dmy(ev.replyBy):''}:\n`
+    + replyLinks(ev) + `\n\nRegards,\nEvents Manager`;
 }
 
 // ---- stack ----
@@ -2844,7 +2961,7 @@ function stackHTML(ev, layout, opts={}){
     });
     h+='</div></div>';
   }
-  const counts=SEC_ORDER.filter(c=>EVS.sheets.some(s=>s.code===c)).map(c=>`${c} ${layout.rows.flat().filter(x=>x&&x.section===c).length}`).join(' · ');
+  const counts=SEC_ORDER.filter(c=>EVS.sheets.some(s=>s.code===c)).map(c=>`${SEC_MARK[c]||c} ${layout.rows.flat().filter(x=>x&&x.section===c).length}`).join(' · ');
   return h+`</div><div class="stk-aud">Audience</div><div class="st-counts">${counts}</div>`;
 }
 let stackSaveTimer=null;
@@ -2931,7 +3048,7 @@ function stackCloseGaps(){
 function printStack(){
   const ev=evSelected(); if (!ev) return;
   const layout=currentLayout(ev, evMembers(ev));
-  $('printArea').innerHTML=`<h1>${E(ev.name)}</h1><p>${E(dayName(ev.date)+' '+dmy(ev.date))}${ev.venue?' · '+E(ev.venue):''}${ev.arrival?' · arrive '+E(ev.arrival):''}</p>`
+  $('printArea').innerHTML=`<h1>${E(ev.name)}</h1><p>${E(dayName(ev.date)+' '+dmy(ev.date))}${ev.venue?' · '+E(ev.venue):''}${ev.arrival?' · arrive '+E(ev.arrival):''}${ev.finish?' · finish about '+E(ev.finish):''}${ev.uniform?' · uniform: '+E(ev.uniform):''}</p>`
     + stackHTML(ev, layout, {print:true}) + `<p class="pfoot">${EVS.maybes?'Faded = Maybe. ':''}Printed ${E(dmy(nowSerial()))}</p>`;
   const pst=$('printArea').querySelector('.stk2');
   if (pst){ const most=Math.max(...[...pst.querySelectorAll('.st-seats')].map(r=>r.children.length+(r.classList.contains('half')?1:0)));
@@ -2954,6 +3071,8 @@ function evForm(ev){
       <label>Date<input type="date" id="efDate" value="${iso(ev&&ev.date)}" ${ev?'disabled':''}></label>
       <label style="grid-column:1/-1">Venue<input type="text" id="efVenue" maxlength="80" value="${E(ev?ev.venue:'')}"></label>
       <label>Arrival time<input type="time" id="efArr" value="${E(ev?ev.arrival:'')}"></label>
+      <label>Estimated finish<input type="time" id="efEnd" value="${E(ev?ev.finish||'':'')}"></label>
+      <label>Uniform<select id="efUni"><option value="">Not set</option>${[...new Set([...(adminSettings.uniforms||[]), ...(ev&&ev.uniform?[ev.uniform]:[])])].map(u=>`<option${ev&&ev.uniform===u?' selected':''}>${E(u)}</option>`).join('')}</select>${(adminSettings.uniforms||[]).length?'':'<small class="sub">The organiser sets the choices</small>'}</label>
       <label>Reply by<input type="date" id="efReply" value="${iso(ev&&ev.replyBy)}"></label>
       <label id="efRowsL">Stack rows<select id="efRows">${[2,3,4,5].map(n=>`<option value="${n}"${(ev?ev.rows:4)===n?' selected':''}>${n}</option>`).join('')}</select></label>
       <label style="grid-column:1/-1">Notes (optional)<input type="text" id="efNotes" maxlength="120" value="${E(ev?ev.notes:'')}" placeholder="Black folders, red ties"></label>
@@ -2970,7 +3089,8 @@ async function evSaveForm(ev){
   const name=$('efName').value.trim(), date=$('efDate').value?ATT.isoToSerial($('efDate').value):null;
   if (!name){ $('efErr').textContent='Give the event a name.'; return; }
   if (!date){ $('efErr').textContent='Pick the date.'; return; }
-  const fields={name, venue:$('efVenue').value.trim(), arrival:$('efArr').value, replyBy:$('efReply').value?ATT.isoToSerial($('efReply').value):null, rows:+$('efRows').value||4, notes:$('efNotes').value.trim()};
+  const fields={name, venue:$('efVenue').value.trim(), arrival:$('efArr').value, replyBy:$('efReply').value?ATT.isoToSerial($('efReply').value):null, rows:+$('efRows').value||4, notes:$('efNotes').value.trim(), finish:$('efEnd').value, uniform:$('efUni').value};
+  if (fields.arrival && fields.finish && fields.finish<=fields.arrival){ $('efErr').textContent='The estimated finish should be after the arrival time.'; return; }
   if (fields.replyBy && fields.replyBy>date){ $('efErr').textContent='The reply-by date should be on or before the event.'; return; }
   $('efSave').disabled=true; $('efErr').textContent='';
   try{
