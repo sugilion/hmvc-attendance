@@ -252,6 +252,9 @@ body.mdmode #vAdmin>.card:not(#aMembers):not(#aComing),body.mdmode .foot{display
 .pl-c.sel{outline:2.5px solid var(--ink);outline-offset:1px} .pl-blk.mine.armed .pl-c.blank{border-color:var(--ink)}
 .pl-tray{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px;border:1.5px dashed var(--line);border-radius:8px;min-height:44px;cursor:pointer}
 .pl-tray.armed{border-color:var(--ink)}
+.phr-show{margin:8px 0 10px;font-size:14px} .phr-show>.sub{margin:0} .phr-show .pl{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:2px 0 0 1.2em}
+.phr-show .pv{font-family:ui-monospace,Menlo,monospace;letter-spacing:.5px;overflow-wrap:anywhere}
+.phr-show .eye{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 9px;cursor:pointer;font-size:13px;color:var(--ink)}
 .rb2{min-width:36px;padding:5px 8px} .rb2.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .cu-it{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
 .cu-ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px}
@@ -317,7 +320,7 @@ body.viewonly #aStats{margin-top:0!important}
         <p class="sub" style="margin:0 0 6px">Bookmark this, or add it to your home screen. It opens this page on any device. It’s locked with a passphrase that is never part of the link, so a forwarded link is no use without it.</p>
         <div id="orgPhraseBox"></div>
         <div class="row" style="margin-top:8px"><button class="btn primary" id="orgMake">Create locked organiser link</button></div>
-        <div id="orgHas" class="hidden" style="margin-top:10px"><div class="linkbox" id="orgLink"></div>
+        <div id="orgHas" class="hidden" style="margin-top:10px"><div class="linkbox" id="orgLink"></div><div class="phr-show" data-kept="orgKept"></div>
           <div class="row" style="margin-top:8px"><button class="btn primary" id="orgCopy">Copy organiser link</button></div></div>
       </div>
     </div>
@@ -343,7 +346,7 @@ body.viewonly #aStats{margin-top:0!important}
       <div id="comNone"><div id="comPhraseBox"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="comCreate">Create committee link</button></div>
         <p class="sub" style="margin:8px 0 0">You’ll be taken to Dropbox once to approve read-only access. Note the passphrase before you go.</p></div>
       <div id="comHas" class="hidden">
-        <div class="linkbox" id="comLink"></div>
+        <div class="linkbox" id="comLink"></div><div class="phr-show" data-kept="comKept"></div>
         <div class="row" style="margin-top:8px"><button class="btn primary" id="comCopy">Copy link</button><button class="btn" id="comChange">Change passphrase</button><button class="btn link" id="comCancel">Cancel this link</button></div>
         <p class="sub" style="margin:8px 0 0">Changing the passphrase creates a new link and stops the old one.</p>
       </div>
@@ -354,7 +357,7 @@ body.viewonly #aStats{margin-top:0!important}
       <div id="emNone"><div id="emPhraseBox"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="emCreate">Create Events Manager link</button></div>
         <p class="sub" style="margin:8px 0 0">You’ll be taken to Dropbox once to approve it. Note the passphrase before you go.</p></div>
       <div id="emHas" class="hidden">
-        <div class="linkbox" id="emLink"></div>
+        <div class="linkbox" id="emLink"></div><div class="phr-show" data-kept="emKept"></div>
         <div class="row" style="margin-top:8px"><button class="btn primary" id="emCopy">Copy link</button><button class="btn" id="emChange">Change passphrase</button><button class="btn link" id="emCancel">Cancel this link</button></div>
         <p class="sub" style="margin:8px 0 0">Changing the passphrase creates a new link and stops the old one.</p>
       </div>
@@ -365,8 +368,8 @@ body.viewonly #aStats{margin-top:0!important}
       <div id="mdNone"><div id="mdPhraseBox"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="mdCreate">Create Member Database Admin link</button></div>
         <p class="sub" style="margin:8px 0 0">You’ll be taken to Dropbox once to approve it. Note the passphrase before you go.</p></div>
       <div id="mdHas" class="hidden">
-        <div class="linkbox" id="mdLink"></div>
-        <div class="row" style="margin-top:8px"><button class="btn primary" id="mdCopy">Copy link</button><button class="btn" id="mdChange">Change passphrase</button><button class="btn link" id="mdCancel">Cancel this link</button></div>
+        <div class="linkbox" id="mdLink"></div><div class="phr-show" data-kept="mdKept"></div>
+        <div class="row" style="margin-top:8px"><button class="btn primary" id="mdCopy">Copy link</button><a class="btn" href="#md" target="_blank" rel="noopener">Open the page</a><button class="btn" id="mdChange">Change passphrase</button><button class="btn link" id="mdCancel">Cancel this link</button></div>
         <p class="sub" style="margin:8px 0 0">Changing the passphrase creates a new link and stops the old one.</p>
       </div>
     </div>
@@ -438,7 +441,7 @@ body.viewonly #aStats{margin-top:0!important}
       <h3 class="viz-h" style="margin-top:22px">Section summaries</h3>
       <div id="secCards"></div>
     </div>
-    <div class="foot"><span id="adminWho"></span><button class="btn link hidden" id="disconnectBtn">Disconnect &amp; cancel all links</button></div>
+    <div class="foot"><span id="adminWho"></span><span class="devcode sub" style="font-size:12px"></span><button class="btn link hidden" id="disconnectBtn">Disconnect &amp; cancel all links</button></div>
   </div>
 
   <!-- Passphrase unlock -->
@@ -486,7 +489,7 @@ body.viewonly #aStats{margin-top:0!important}
       <p class="sub" style="margin-bottom:8px">The Can / Maybe / Can't links in the Community post open a chat with this number.</p>
       <div class="row" style="flex-wrap:nowrap"><input type="tel" id="emMobile" class="phr" placeholder="07700 900123" style="flex:1;min-width:0"><button class="btn" id="emMobileSave">Save</button></div>
     </div>
-    <div class="foot"><span id="evStatus" class="evstatus"></span><button class="btn link" id="evForget">Forget passphrase on this device</button></div>
+    <div class="foot"><span id="evStatus" class="evstatus"></span><span class="devcode sub" style="font-size:12px"></span><button class="btn link" id="evForget">Forget passphrase on this device</button></div>
   </div>
 
   <!-- Lead: marking -->
@@ -1171,8 +1174,9 @@ const WORDS = ('acorn amber anchor apple arch aspen atlas badge banjo barley bas
  + ' robin rowan saffron sail salmon sapphire scarlet shell shore silver sparrow spruce starling stone summit swallow thistle thrush tide'
  + ' timber topaz tulip tunnel valley velvet violin walnut willow wren yarrow zephyr').split(' ');
 function suggestPhrase(){
-  const a=new Uint32Array(3); crypto.getRandomValues(a);
-  return Array.from(a, n=>WORDS[n % WORDS.length]).join('-');
+  const out=[];   // three different words
+  while (out.length<3){ const a=new Uint32Array(1); crypto.getRandomValues(a); const w=WORDS[a[0] % WORDS.length]; if (!out.includes(w)) out.push(w); }
+  return out.join('-');
 }
 const normPhrase = s => String(s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const phraseOk = s => { const n=normPhrase(s); return n.length>=12 || n.split('-').length>=3; };
@@ -1270,6 +1274,8 @@ async function dbx(auth, kind, endpoint, arg, body){
 function show(view){
   for (const v of ['vMsg','vAdmin','vMain','vEv','vLock']) $(v).classList.toggle('hidden', v!==view);
   $('statusbar').classList.toggle('hidden', view!=='vMain');
+  // the Events Manager and organiser pages show the code in their footer instead
+  $('devCode').classList.toggle('hidden', view==='vEv' || (view==='vAdmin' && !document.body.classList.contains('viewonly') && !document.body.classList.contains('mdmode')) || view==='vMsg' || view==='vLock');
 }
 function message(title, text, retry){
   $('msgTitle').textContent = title; $('msgText').textContent = text;
@@ -1370,7 +1376,7 @@ function render(){
   else {
     const n=lastPastCol()||nearestCol();
     info.innerHTML=`<span class="warn">Nothing in the sheet for ${fmt(L.date)}.</span>`+(n?` <button class="btn link" id="jump">Use ${fmt(ATT.serialToISO(n.serial))}</button>`:'')+
-      `<div class="sub" style="margin:8px 0 0">Concerts and extra dates are added by the organiser.</div>`;
+      `<div class="sub" style="margin:8px 0 0">Concerts and events are added by the Events Manager.</div>`;
     const j=$('jump'); if(j) j.onclick=()=>{ L.date=ATT.serialToISO(n.serial); render(); };
   }
   $('legend').innerHTML=wb.legend.map(l=>`<span><b>${E(l.sym)}</b> ${E(l.label)}</span>`).join('');
@@ -1535,10 +1541,22 @@ async function adminConnect(purpose){
 }
 // links handed to other people, each with its own Dropbox access and passphrase
 const ROLE_LINKS = {
-  committee:{tok:'committee', link:'comLink', phrase:'comPhrase', hash:'view'},
-  events:   {tok:'em',        link:'emLink',  phrase:'emPhrase',  hash:'ev'},
-  members:  {tok:'md',        link:'mdLink',  phrase:'mdPhrase',  hash:'md'}
+  committee:{tok:'committee', link:'comLink', phrase:'comPhrase', kept:'comKept', hash:'view'},
+  events:   {tok:'em',        link:'emLink',  phrase:'emPhrase',  kept:'emKept',  hash:'ev'},
+  members:  {tok:'md',        link:'mdLink',  phrase:'mdPhrase',  kept:'mdKept',  hash:'md'}
 };
+// passphrases are kept on this (the organiser's) device only, so you can look one up later
+function phraseRows(){
+  const a=adminStore.get();
+  document.querySelectorAll('.phr-show').forEach(el=>{
+    const ph=a[el.dataset.kept];
+    if (!ph){ el.innerHTML='<span class="sub">Passphrase not saved on this device \u2014 use Change passphrase to set a new one you can look up here.</span>'; return; }
+    el.innerHTML=`<div class="sub">Passphrase:</div><div class="pl"><span class="pv">\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022</span><button type="button" class="eye" aria-label="Show passphrase">\ud83d\udc41 Show</button><button type="button" class="eye cp">Copy</button></div>`;
+    const pv=el.querySelector('.pv'), eye=el.querySelector('.eye:not(.cp)'); let on=false;
+    eye.onclick=()=>{ on=!on; pv.textContent = on ? ph : '\u2022'.repeat(8); eye.textContent = on ? '\ud83d\ude48 Hide' : '\ud83d\udc41 Show'; eye.setAttribute('aria-label', on?'Hide passphrase':'Show passphrase'); };
+    el.querySelector('.cp').onclick=async e=>{ try{ await navigator.clipboard.writeText(ph); e.target.textContent='Copied \u2713'; setTimeout(()=>e.target.textContent='Copy',2000); }catch(x){} };
+  });
+}
 async function adminFinish(code, st){
   const a=adminStore.get();
   if (!a.pkce || a.pkce.state!==st) throw new Error('The connection was interrupted. Please try again.');
@@ -1547,7 +1565,7 @@ async function adminFinish(code, st){
   const R=ROLE_LINKS[a.pkce.purpose];
   if (R){
     const old=a[R.tok]; const x=await lockToken(j.refresh_token, a[R.phrase]||'');
-    adminStore.patch({pkce:null, [R.tok]:j.refresh_token, [R.link]:REDIRECT+'#'+R.hash+'&k='+encodeURIComponent(a.key||'')+'&x='+encodeURIComponent(x), [R.phrase]:null});
+    adminStore.patch({pkce:null, [R.tok]:j.refresh_token, [R.link]:REDIRECT+'#'+R.hash+'&k='+encodeURIComponent(a.key||'')+'&x='+encodeURIComponent(x), [R.phrase]:null, [R.kept]:a[R.phrase]||null});
     if (old){ try{ await dbx({key:a.key, refresh:old},'rpc','auth/token/revoke'); }catch(e){} }
   }
   else if (a.pkce.purpose==='log'){
@@ -1571,6 +1589,7 @@ function emRender(){
   $('emNone').classList.toggle('hidden', has); $('emHas').classList.toggle('hidden', !has);
   if (!$('emPhraseBox').innerHTML){ $('emPhraseBox').innerHTML=phraseBox('emPhrase'); wirePhraseBox('emPhrase'); }
   if (has) $('emLink').textContent=withLog(a.emLink||'');
+  phraseRows();
 }
 $('emCreate').onclick=()=>{ const ph=$('emPhrase').value; if (!phraseOk(ph)){ $('adminErr').textContent='Use at least 3 words or 12 characters for the passphrase.'; $('emPhrase').focus(); return; }
   adminStore.patch({emPhrase:ph}); adminConnect('events'); };
@@ -1578,7 +1597,7 @@ $('emChange').onclick=()=>{ $('emNone').classList.remove('hidden'); $('emHas').c
 $('emCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(withLog(adminStore.get().emLink)); $('emCopy').textContent='Copied \u2713'; setTimeout(()=>$('emCopy').textContent='Copy link',2000); }catch(e){ $('emCopy').textContent='Copy failed \u2014 select the text'; } };
 $('emCancel').onclick=()=>confirmBox('Cancel the Events Manager link? It stops working straight away. No other link is affected.', async()=>{
   const a=adminStore.get(); try{ await dbx({key:a.key, refresh:a.em},'rpc','auth/token/revoke'); }catch(e){}
-  adminStore.patch({em:null, emLink:null}); emRender();
+  adminStore.patch({em:null, emLink:null, emKept:null}); emRender();
 }, 'Cancel link');
 function roleCard(pfx, purpose, cardId, label){
   const R=ROLE_LINKS[purpose], a=adminStore.get(), link=a[R.link], has=!!link;
@@ -1586,13 +1605,14 @@ function roleCard(pfx, purpose, cardId, label){
   $(pfx+'None').classList.toggle('hidden', has); $(pfx+'Has').classList.toggle('hidden', !has);
   if (!$(pfx+'PhraseBox').innerHTML){ $(pfx+'PhraseBox').innerHTML=phraseBox(pfx+'Phrase'); wirePhraseBox(pfx+'Phrase'); }
   if (has) $(pfx+'Link').textContent=withLog(link);
+  phraseRows();
   $(pfx+'Create').onclick=()=>{ const ph=$(pfx+'Phrase').value; if (!phraseOk(ph)){ $('adminErr').textContent='Use at least 3 words or 12 characters for the passphrase.'; $(pfx+'Phrase').focus(); return; }
     adminStore.patch({[R.phrase]:ph}); adminConnect(purpose); };
   $(pfx+'Change').onclick=()=>{ $(pfx+'None').classList.remove('hidden'); $(pfx+'Has').classList.add('hidden'); $(pfx+'Phrase').value=suggestPhrase(); $(pfx+'Create').textContent='Create new link (stops the old one)'; };
   $(pfx+'Copy').onclick=async()=>{ try{ await navigator.clipboard.writeText(withLog(adminStore.get()[R.link])); $(pfx+'Copy').textContent='Copied \u2713'; setTimeout(()=>$(pfx+'Copy').textContent='Copy link',2000); }catch(e){ $(pfx+'Copy').textContent='Copy failed \u2014 select the text'; } };
   $(pfx+'Cancel').onclick=()=>confirmBox(`Cancel the ${label} link? It stops working straight away. No other link is affected.`, async()=>{
     const s=adminStore.get(); try{ await dbx({key:s.key, refresh:s[R.tok]},'rpc','auth/token/revoke'); }catch(e){}
-    adminStore.patch({[R.tok]:null, [R.link]:null}); roleCard(pfx, purpose, cardId, label);
+    adminStore.patch({[R.tok]:null, [R.link]:null, [R.kept]:null}); roleCard(pfx, purpose, cardId, label);
   }, 'Cancel link');
 }
 function committeeRender(){
@@ -1659,9 +1679,9 @@ async function adminRender(){
     $('orgMake').textContent = s.orgLink ? 'Make a new locked link with this passphrase' : 'Create locked organiser link'; };
   $('orgMake').onclick=async()=>{ const ph=$('orgPhrase').value; if (!phraseOk(ph)){ $('adminErr').textContent='Use at least 3 words or 12 characters for the passphrase.'; return; }
     const s=adminStore.get(); const x=await lockToken(s.refresh, ph);
-    adminStore.patch({orgLink: REDIRECT+'#admin&k='+encodeURIComponent(s.key||'')+'&x='+encodeURIComponent(x)}); $('adminErr').textContent=''; showOrg(); };
+    adminStore.patch({orgLink: REDIRECT+'#admin&k='+encodeURIComponent(s.key||'')+'&x='+encodeURIComponent(x), orgKept:ph}); $('adminErr').textContent=''; showOrg(); phraseRows(); };
   $('orgCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(withLog(adminStore.get().orgLink)); $('orgCopy').textContent='Copied \u2713'; setTimeout(()=>$('orgCopy').textContent='Copy organiser link',2000); }catch(e){ $('orgCopy').textContent='Copy failed \u2014 select the text'; } };
-  showOrg();
+  showOrg(); phraseRows();
   if (adminStore.get().fromLink) adminStore.patch({fromLink:false});
   // never leave the connection itself in the address bar
   if (!window.DEMO && /[#&]t=|[#&]x=/.test(location.hash)) history.replaceState(null,'',REDIRECT+'#admin');
@@ -2283,6 +2303,11 @@ function devCode(id){
   for (let i=0;i<6;i++){ out+=A[(i<3?v:w)&31]; if (i<3) v>>>=5; else w>>>=5; }
   return out;
 }
+// every page shows this browser's code at the bottom (and in the page footer where there is one)
+function showDevCode(){
+  const t='This device: #'+devCode(deviceId());
+  $('devCode').textContent=t; document.querySelectorAll('.devcode').forEach(el=>el.textContent=t);
+}
 function deviceLabel(){
   const u=navigator.userAgent||'';
   const os = /iPhone/.test(u)?'iPhone' : (/iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints>1))?'iPad'
@@ -2311,7 +2336,6 @@ async function deviceBlocked(p, role){
 // record this browser against a link: once a day is plenty
 async function logThisDevice(p, role, label){
   const auth=logAuthFrom(p); if (!auth) return;
-  $('devCode').textContent='This device: #'+devCode(deviceId());
   const s=lsRead(DEV_LS), today=todayISO(); s.first=s.first||{}; s.last=s.last||{};
   if (s.last[role]===today) return;
   const id=deviceId(); s.first[role]=s.first[role]||today;
@@ -2542,6 +2566,7 @@ async function planSave(){
 }
 
 async function start(){
+  showDevCode();
   const qs=new URLSearchParams(location.search);
   if (qs.get('code') || qs.get('error')){
     history.replaceState(null,'',REDIRECT+'#admin');
