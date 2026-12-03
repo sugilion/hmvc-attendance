@@ -320,10 +320,11 @@ body.viewonly #aStats{margin-top:0!important}
       <div id="orgLinkBox" class="hidden" style="margin-top:12px">
         <p class="lbl" style="margin:0 0 4px">Your organiser link</p>
         <p class="sub" style="margin:0 0 6px">Bookmark this, or add it to your home screen. It opens this page on any device. It’s locked with a passphrase that is never part of the link, so a forwarded link is no use without it.</p>
-        <div id="orgPhraseBox"></div>
-        <div class="row" style="margin-top:8px"><button class="btn primary" id="orgMake">Create locked organiser link</button></div>
+        <div id="orgNone"><div id="orgPhraseBox"></div>
+          <div class="row" style="margin-top:8px"><button class="btn primary" id="orgMake">Create locked organiser link</button><button class="btn hidden" id="orgKeep">Keep the current link</button></div></div>
         <div id="orgHas" class="hidden" style="margin-top:10px"><div class="linkbox" id="orgLink"></div><div class="phr-show" data-kept="orgKept"></div>
-          <div class="row" style="margin-top:8px"><button class="btn primary" id="orgCopy">Copy organiser link</button></div></div>
+          <div class="row" style="margin-top:8px"><button class="btn primary" id="orgCopy">Copy organiser link</button><button class="btn" id="orgChange">Make a new link</button></div>
+          <p class="sub" style="margin:8px 0 0">A new link gets a new passphrase, and the old link stops working.</p></div>
       </div>
     </div>
     <div class="card hidden" id="aLinks" style="margin-top:12px">
@@ -345,34 +346,34 @@ body.viewonly #aStats{margin-top:0!important}
       <h2>5. Committee link</h2>
       <p class="sub" style="margin-bottom:10px">A <b>read-only</b> link to the Attendance summary, for committee members. Dropbox grants it read permission only, so it can’t change any sheet. Locked with a passphrase that is never part of the link — send the link and the passphrase separately.</p>
       <div id="comOld" class="hidden warn" style="margin-bottom:10px;font-size:14px">The current committee link has no passphrase. Create a new one below to add it — the old link stops working when you do.</div>
-      <div id="comNone"><div id="comPhraseBox"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="comCreate">Create committee link</button></div>
+      <div id="comNone"><div id="comPhraseBox"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="comCreate">Create committee link</button><button class="btn hidden" id="comKeep">Keep the current link</button></div>
         <p class="sub" style="margin:8px 0 0">You’ll be taken to Dropbox once to approve read-only access. Note the passphrase before you go.</p></div>
       <div id="comHas" class="hidden">
         <div class="linkbox" id="comLink"></div><div class="phr-show" data-kept="comKept"></div>
-        <div class="row" style="margin-top:8px"><button class="btn primary" id="comCopy">Copy link</button><button class="btn" id="comChange">Change passphrase</button><button class="btn link" id="comCancel">Cancel this link</button></div>
-        <p class="sub" style="margin:8px 0 0">Changing the passphrase creates a new link and stops the old one.</p>
+        <div class="row" style="margin-top:8px"><button class="btn primary" id="comCopy">Copy link</button><button class="btn" id="comChange">Make a new link</button><button class="btn link" id="comCancel">Cancel this link</button></div>
+        <p class="sub" style="margin:8px 0 0">A new link gets a new passphrase, and the old link stops working.</p>
       </div>
     </div>
     <div class="card hidden" id="aEM" style="margin-top:12px">
       <h2>6. Events Manager link</h2>
       <p class="sub" style="margin-bottom:10px">For the Events Manager’s page. Locked with a passphrase that is never part of the link — send the link and the passphrase separately. It has its own Dropbox access, so cancelling it affects no other link.</p>
-      <div id="emNone"><div id="emPhraseBox"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="emCreate">Create Events Manager link</button></div>
+      <div id="emNone"><div id="emPhraseBox"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="emCreate">Create Events Manager link</button><button class="btn hidden" id="emKeep">Keep the current link</button></div>
         <p class="sub" style="margin:8px 0 0">You’ll be taken to Dropbox once to approve it. Note the passphrase before you go.</p></div>
       <div id="emHas" class="hidden">
         <div class="linkbox" id="emLink"></div><div class="phr-show" data-kept="emKept"></div>
-        <div class="row" style="margin-top:8px"><button class="btn primary" id="emCopy">Copy link</button><button class="btn" id="emChange">Change passphrase</button><button class="btn link" id="emCancel">Cancel this link</button></div>
-        <p class="sub" style="margin:8px 0 0">Changing the passphrase creates a new link and stops the old one.</p>
+        <div class="row" style="margin-top:8px"><button class="btn primary" id="emCopy">Copy link</button><button class="btn" id="emChange">Make a new link</button><button class="btn link" id="emCancel">Cancel this link</button></div>
+        <p class="sub" style="margin:8px 0 0">A new link gets a new passphrase, and the old link stops working.</p>
       </div>
     </div>
     <div class="card hidden" id="aMD" style="margin-top:12px">
       <h2>7. Member Database Admin link</h2>
       <p class="sub" style="margin-bottom:10px">Opens a page with only the Members section: add and edit members, statuses, birthdays, mobiles, IDs and initials. No links, settings or summaries. Locked with its own passphrase.</p>
-      <div id="mdNone"><div id="mdPhraseBox"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="mdCreate">Create Member Database Admin link</button></div>
+      <div id="mdNone"><div id="mdPhraseBox"></div><div class="row" style="margin-top:8px"><button class="btn primary" id="mdCreate">Create Member Database Admin link</button><button class="btn hidden" id="mdKeep">Keep the current link</button></div>
         <p class="sub" style="margin:8px 0 0">You’ll be taken to Dropbox once to approve it. Note the passphrase before you go.</p></div>
       <div id="mdHas" class="hidden">
         <div class="linkbox" id="mdLink"></div><div class="phr-show" data-kept="mdKept"></div>
-        <div class="row" style="margin-top:8px"><button class="btn primary" id="mdCopy">Copy link</button><a class="btn" href="#md" target="_blank" rel="noopener">Open the page</a><button class="btn" id="mdChange">Change passphrase</button><button class="btn link" id="mdCancel">Cancel this link</button></div>
-        <p class="sub" style="margin:8px 0 0">Changing the passphrase creates a new link and stops the old one.</p>
+        <div class="row" style="margin-top:8px"><button class="btn primary" id="mdCopy">Copy link</button><a class="btn" href="#md" target="_blank" rel="noopener">Open the page</a><button class="btn" id="mdChange">Make a new link</button><button class="btn link" id="mdCancel">Cancel this link</button></div>
+        <p class="sub" style="margin:8px 0 0">A new link gets a new passphrase, and the old link stops working.</p>
       </div>
     </div>
     <div class="card hidden" id="aDev" style="margin-top:12px">
@@ -1564,14 +1565,21 @@ const ROLE_LINKS = {
   members:  {tok:'md',        link:'mdLink',  phrase:'mdPhrase',  kept:'mdKept',  hash:'md'}
 };
 // passphrases are kept on this (the organiser's) device only, so you can look one up later
+function newLinkForm(pfx, label){
+  $(pfx+'None').classList.remove('hidden'); $(pfx+'Has').classList.add('hidden');
+  $(pfx+'Phrase').value=suggestPhrase();
+  $(pfx+(pfx==='org'?'Make':'Create')).textContent='Create the new link (stops the old one)';
+  $(pfx+'Keep').classList.remove('hidden');
+  $(pfx+'Keep').onclick=()=>{ $(pfx+'None').classList.add('hidden'); $(pfx+'Has').classList.remove('hidden'); $(pfx+'Keep').classList.add('hidden'); $(pfx+(pfx==='org'?'Make':'Create')).textContent=label; };
+}
 function phraseRows(){
   const a=adminStore.get();
   document.querySelectorAll('.phr-show').forEach(el=>{
     const ph=a[el.dataset.kept];
     if (!ph){ el.innerHTML='<span class="sub">Passphrase not saved on this device \u2014 use Change passphrase to set a new one you can look up here.</span>'; return; }
-    el.innerHTML=`<div class="sub">Passphrase:</div><div class="pl"><span class="pv">\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022</span><button type="button" class="eye" aria-label="Show passphrase">\ud83d\udc41 Show</button><button type="button" class="eye cp">Copy</button></div>`;
+    el.innerHTML=`<div class="sub">Passphrase:</div><div class="pl"><span class="pv">\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022</span><button type="button" class="eye" aria-label="Show passphrase">\ud83d\udc41 Show</button><button type="button" class="eye cp hidden">Copy</button></div>`;
     const pv=el.querySelector('.pv'), eye=el.querySelector('.eye:not(.cp)'); let on=false;
-    eye.onclick=()=>{ on=!on; pv.textContent = on ? ph : '\u2022'.repeat(8); eye.textContent = on ? '\ud83d\ude48 Hide' : '\ud83d\udc41 Show'; eye.setAttribute('aria-label', on?'Hide passphrase':'Show passphrase'); };
+    eye.onclick=()=>{ on=!on; pv.textContent = on ? ph : '\u2022'.repeat(8); eye.textContent = on ? '\ud83d\ude48 Hide' : '\ud83d\udc41 Show'; el.querySelector('.cp').classList.toggle('hidden', !on); eye.setAttribute('aria-label', on?'Hide passphrase':'Show passphrase'); };
     el.querySelector('.cp').onclick=async e=>{ try{ await navigator.clipboard.writeText(ph); e.target.textContent='Copied \u2713'; setTimeout(()=>e.target.textContent='Copy',2000); }catch(x){} };
   });
 }
@@ -1611,7 +1619,7 @@ function emRender(){
 }
 $('emCreate').onclick=()=>{ const ph=$('emPhrase').value; if (!phraseOk(ph)){ $('adminErr').textContent='Use at least 3 words or 12 characters for the passphrase.'; $('emPhrase').focus(); return; }
   adminStore.patch({emPhrase:ph}); adminConnect('events'); };
-$('emChange').onclick=()=>{ $('emNone').classList.remove('hidden'); $('emHas').classList.add('hidden'); $('emPhrase').value=suggestPhrase(); $('emCreate').textContent='Create new link (stops the old one)'; };
+$('emChange').onclick=()=>newLinkForm('em','Create Events Manager link');
 $('emCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(withLog(adminStore.get().emLink)); $('emCopy').textContent='Copied \u2713'; setTimeout(()=>$('emCopy').textContent='Copy link',2000); }catch(e){ $('emCopy').textContent='Copy failed \u2014 select the text'; } };
 $('emCancel').onclick=()=>confirmBox('Cancel the Events Manager link? It stops working straight away. No other link is affected.', async()=>{
   const a=adminStore.get(); try{ await dbx({key:a.key, refresh:a.em},'rpc','auth/token/revoke'); }catch(e){}
@@ -1626,7 +1634,7 @@ function roleCard(pfx, purpose, cardId, label){
   phraseRows();
   $(pfx+'Create').onclick=()=>{ const ph=$(pfx+'Phrase').value; if (!phraseOk(ph)){ $('adminErr').textContent='Use at least 3 words or 12 characters for the passphrase.'; $(pfx+'Phrase').focus(); return; }
     adminStore.patch({[R.phrase]:ph}); adminConnect(purpose); };
-  $(pfx+'Change').onclick=()=>{ $(pfx+'None').classList.remove('hidden'); $(pfx+'Has').classList.add('hidden'); $(pfx+'Phrase').value=suggestPhrase(); $(pfx+'Create').textContent='Create new link (stops the old one)'; };
+  $(pfx+'Change').onclick=()=>newLinkForm(pfx, $(pfx+'Create').dataset.label || ($(pfx+'Create').dataset.label=$(pfx+'Create').textContent));
   $(pfx+'Copy').onclick=async()=>{ try{ await navigator.clipboard.writeText(withLog(adminStore.get()[R.link])); $(pfx+'Copy').textContent='Copied \u2713'; setTimeout(()=>$(pfx+'Copy').textContent='Copy link',2000); }catch(e){ $(pfx+'Copy').textContent='Copy failed \u2014 select the text'; } };
   $(pfx+'Cancel').onclick=()=>confirmBox(`Cancel the ${label} link? It stops working straight away. No other link is affected.`, async()=>{
     const s=adminStore.get(); try{ await dbx({key:s.key, refresh:s[R.tok]},'rpc','auth/token/revoke'); }catch(e){}
@@ -1693,11 +1701,14 @@ async function adminRender(){
   $('connectBtn').textContent='Reconnect';
   $('orgLinkBox').classList.remove('hidden');
   if (!$('orgPhraseBox').innerHTML){ $('orgPhraseBox').innerHTML=phraseBox('orgPhrase'); wirePhraseBox('orgPhrase'); }
-  const showOrg=()=>{ const s=adminStore.get(); $('orgHas').classList.toggle('hidden', !s.orgLink); if (s.orgLink) $('orgLink').textContent=withLog(s.orgLink);
-    $('orgMake').textContent = s.orgLink ? 'Make a new locked link with this passphrase' : 'Create locked organiser link'; };
+  const showOrg=()=>{ const s=adminStore.get(); $('orgHas').classList.toggle('hidden', !s.orgLink); $('orgNone').classList.toggle('hidden', !!s.orgLink); if (s.orgLink) $('orgLink').textContent=withLog(s.orgLink); };
   $('orgMake').onclick=async()=>{ const ph=$('orgPhrase').value; if (!phraseOk(ph)){ $('adminErr').textContent='Use at least 3 words or 12 characters for the passphrase.'; return; }
-    const s=adminStore.get(); const x=await lockToken(s.refresh, ph);
-    adminStore.patch({orgLink: REDIRECT+'#admin&k='+encodeURIComponent(s.key||'')+'&x='+encodeURIComponent(x), orgKept:ph}); $('adminErr').textContent=''; showOrg(); phraseRows(); };
+    const s=adminStore.get(), id=randStr(10);
+    try{ await settingsPatch({orgLinkId:id}); }catch(e){ $('adminErr').textContent='Couldn\u2019t reach Dropbox \u2014 the link wasn\u2019t changed. Try again.'; return; }
+    const x=await lockToken(JSON.stringify({t:s.refresh, v:id}), ph);
+    adminStore.patch({orgLink: REDIRECT+'#admin&k='+encodeURIComponent(s.key||'')+'&x='+encodeURIComponent(x), orgKept:ph, orgVer:id});
+    $('adminErr').textContent=''; $('orgKeep').classList.add('hidden'); $('orgMake').textContent='Create locked organiser link'; showOrg(); phraseRows(); };
+  $('orgChange').onclick=()=>newLinkForm('org','Create locked organiser link');
   $('orgCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(withLog(adminStore.get().orgLink)); $('orgCopy').textContent='Copied \u2713'; setTimeout(()=>$('orgCopy').textContent='Copy organiser link',2000); }catch(e){ $('orgCopy').textContent='Copy failed \u2014 select the text'; } };
   showOrg(); phraseRows();
   if (adminStore.get().fromLink) adminStore.patch({fromLink:false});
@@ -1796,9 +1807,16 @@ function statusLabel(p){
   return 'Active'+(p.joined?' \u00b7 Joined '+fmtLong(p.joined):'');
 }
 const statusClass = p => p.status==='Deceased'?'mem':(p.status==='Resigned'||p.status==='Moved')?'res':p.status==='Sabbatical'?'sab':'act';
+// change some settings without disturbing the rest (read the latest, merge, write back)
+async function settingsPatch(obj){
+  let cur={}; try{ cur=JSON.parse(new TextDecoder().decode(await dbx(adminAuth(),'download','files/download',{path:'/settings.json'}))); }catch(e){ if (e.auth||e.net) throw e; }
+  const next=Object.assign(cur, obj);
+  await dbx(adminAuth(),'upload','files/upload',{path:'/settings.json', mode:'overwrite', mute:true}, new TextEncoder().encode(JSON.stringify(next)));
+  Object.assign(adminSettings, obj);
+}
 async function loadSettings(auth){
   try{ const b=await dbx(auth,'download','files/download',{path:'/settings.json'}); const j=JSON.parse(new TextDecoder().decode(b));
-       adminSettings={countSabbatical: j.countSabbatical!==false, lookahead: Math.min(365, Math.max(7, +j.lookahead||60)), emMobile: j.emMobile||'', committeeNudges: j.committeeNudges!==false, uniforms: Array.isArray(j.uniforms)?j.uniforms.map(String).filter(Boolean):[]}; }
+       adminSettings={countSabbatical: j.countSabbatical!==false, lookahead: Math.min(365, Math.max(7, +j.lookahead||60)), emMobile: j.emMobile||'', committeeNudges: j.committeeNudges!==false, uniforms: Array.isArray(j.uniforms)?j.uniforms.map(String).filter(Boolean):[], orgLinkId: j.orgLinkId||null}; }
   catch(e){ if (e.auth||e.net) throw e; }   // no settings file yet: keep the defaults
 }
 
@@ -2244,7 +2262,7 @@ async function saveSettings(){
     uniforms:[...new Set($('setUni').value.split('\n').map(x=>x.trim()).filter(Boolean))].slice(0,20)});
   try{
     // keep anything the Events Manager saved meanwhile (his WhatsApp number)
-    try{ const cur=JSON.parse(new TextDecoder().decode(await dbx(adminAuth(),'download','files/download',{path:'/settings.json'}))); if (cur.emMobile!==undefined) next.emMobile=cur.emMobile; }catch(e){ if (e.auth||e.net) throw e; }
+    try{ const cur=JSON.parse(new TextDecoder().decode(await dbx(adminAuth(),'download','files/download',{path:'/settings.json'}))); if (cur.emMobile!==undefined) next.emMobile=cur.emMobile; if (cur.orgLinkId) next.orgLinkId=cur.orgLinkId; }catch(e){ if (e.auth||e.net) throw e; }
     await dbx(adminAuth(),'upload','files/upload',{path:'/settings.json', mode:'overwrite', mute:true}, new TextEncoder().encode(JSON.stringify(next)));
     adminSettings=next; renderStats(); $('setMsg').innerHTML='<span class="ok">\u2713 Saved \u2014 the committee page uses these too.</span>';
   }catch(e){ $('setMsg').innerHTML='<span class="warn">'+(e.net?'No connection \u2014 not saved.':'Couldn\u2019t save \u2014 please try again.')+'</span>'; }
@@ -2622,6 +2640,10 @@ async function planSave(){
   if (PL.pending.size && !PL.timer) planQueue();
 }
 
+async function orgLinkReplaced(auth, ver){
+  try{ const j=JSON.parse(new TextDecoder().decode(await dbx(auth,'download','files/download',{path:'/settings.json'}))); return !!(j.orgLinkId && j.orgLinkId!==ver); }
+  catch(e){ return false; }
+}
 async function start(){
   showDevCode();
   const qs=new URLSearchParams(location.search);
@@ -2641,7 +2663,17 @@ async function start(){
   if ((h==='admin' || hp.has('admin')) && hp.get('x') && !adminStore.get().refresh){
     $('lockRememberRow').classList.add('hidden');
     const r=await askPassphrase(hp.get('x'), 'Organiser page');
-    adminStore.patch({key:hp.get('k'), refresh:r.token, orgLink:location.href.replace(/&lk=[^&]*|&l=[^&]*/g,'')});
+    let tok=r.token, ver=null; try{ const j=JSON.parse(tok); if (j && j.t){ tok=j.t; ver=j.v||null; } }catch(e){}
+    if (await orgLinkReplaced({key:hp.get('k'), refresh:tok}, ver)) return message('This organiser link has been replaced','A newer organiser link has been made. Please use that one.');
+    adminStore.patch({key:hp.get('k'), refresh:tok, orgLink:location.href.replace(/&lk=[^&]*|&l=[^&]*/g,''), orgVer:ver, viaOrgLink:true});
+  }
+  else if ((h==='admin' || hp.has('admin')) && adminStore.get().viaOrgLink && adminStore.get().refresh){
+    // this browser came in through an organiser link: stop if that link has since been replaced
+    const a=adminStore.get();
+    if (await orgLinkReplaced({key:a.key, refresh:a.refresh}, a.orgVer||null)){
+      adminStore.patch({refresh:null, viaOrgLink:false, orgVer:null});
+      return message('This organiser link has been replaced','A newer organiser link has been made. Please open that one.');
+    }
   }
   if (h==='admin' || hp.has('admin')){
     if (hp.get('k')) adminStore.patch({key:hp.get('k')});
